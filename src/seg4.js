@@ -1,0 +1,40 @@
+const TABS=[['plan','Haftalık plan'],['ay','Aylık takvim'],['donem','Dönemler'],['defter','Defterler'],['personel','Personel'],['arac','Araç ve takımlar'],['notlar','Notlar'],['rapor','Raporlar']];
+function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,t])=>`<button class="tab" data-act="tab" data-k="${k}" ${tab===k?'aria-current="page"':''}>${t}</button>`).join('');$('#undoBtn').disabled=!hist.length;$('#undoBtn').style.opacity=hist.length?1:.5}
+
+function planChip(p,d,r,w){
+  const k=isCtrl(p),dn=showDef&&r!=='izin'&&hasDefDay(d)?defNumsDay(d,p.id,r):null;
+  const tip=(k?'Kontrolör':'Anketör')+(dn?(dn.length?' · Defter '+fmtNums(dn,r):' · Defter yok'):'');
+  return`<span class="chip ${k?'ctrl':''}" style="--h:${hue(p.id)}" draggable="true" data-sid="${p.id}" data-from="${d}|${r}" title="${esc(tip)}">${esc(p.name)}${k?'<small>K</small>':''}${dn&&dn.length?`<small>${dn.length} def.</small>`:''}${dn&&!dn.length&&!k?'<small>def. yok</small>':''}<i data-act="rm" data-d="${d}" data-r="${r}" data-sid="${p.id}" title="Kaldır">×</i></span>`}
+
+function noteRows(days){const rows=[];
+  for(const d of days){const n=S.notes[d];if(n&&n.text)rows.push({d,r:'gun',t:n.text,tags:n.tags||[]});
+    for(const R of REG){const c=cell(d,R.id);if(c&&c.n)rows.push({d,r:R.id,t:c.n,who:c.s.map(id=>P(id)?P(id).name:'').filter(Boolean).join(', ')})}}
+  return rows}
+
+function viewPlan(){
+  const days=[0,1,2,3,4].map(i=>addDays(cur,i)),an=days.map(analyze),flags=new Set(an.flatMap(a=>[...a.flag])),dayIssues=an.flatMap(a=>a.out),issues=[...dayIssues,...planDefIssues(days)];
+  let cells=0,pd=0;days.forEach(d=>{for(const r of FIELD){const c=cell(d,r.id);if(c&&c.s.length){cells++;pd+=c.s.length}}});
+  const bad=issues.filter(i=>i.sev==='bad').length,warn=issues.length-bad,nrows=noteRows(days);
+  const cols='<colgroup><col style="width:128px">'+'<col>'.repeat(9)+'<col style="width:190px"><col style="width:140px"></colgroup>';
+  const head=`<thead><tr class="g1"><th class="g-gen">Genel</th><th colspan="7" class="g-saha">Dış saha görevleri</th><th colspan="2" class="g-merkez">Merkez ve yerel</th><th class="g-gen">İş yerinde</th><th class="g-izin">İzin</th></tr>
+  <tr class="g2"><th>Gün · Dönem</th>${FIELD.map(r=>`<th class="t-saha">${r.n}</th>`).join('')}<th class="t-merkez">Akçaabat</th><th class="t-merkez">Ortahisar</th><th>Çalışan listesi</th><th class="t-izin">İzinli</th></tr></thead>`;
+  const cellHtml=(d,r)=>{const c=cell(d,r.id)||{s:[],v:null,t:null,n:''},hol=HOL[d],b=flags.has(d+'|'+r.id),vb=flags.has(d+'|'+r.id+'|v'),wc=flags.has(d+'|'+r.id+'|w'),lab=vehLabel(c);
+    return`<td class="c ${r.g!=='izin'?'tn':''} ${b?'bad':''} ${wc?'warnc':''} ${hol?'off':''}" data-act="cell" data-d="${d}" data-r="${r.id}" data-drop="1"><div class="stack">${c.s.map(id=>P(id)).filter(Boolean).map(p=>planChip(p,d,r.id,cur)).join('')}</div>${lab?`<span class="veh ${vb?'vbad':''}" title="${esc(vehTip(c))}">${lab}</span>`:''}${c.n?'<span class="ndot" title="Bu hücrenin notu aşağıdaki Günlük notlar bölümünde"></span>':''}<span class="plus">+</span></td>`};
+  const body=days.map(d=>{const am=assignedMap(d),free=S.staff.filter(p=>p.active&&!am[p.id]),rt=rowTint(d);
+    return`<tr class="${rt?'p-tint':''}" ${rt?`style="${cvars(rt)}"`:''}><td class="tn"><button class="daycell ${d===TODAY?'today':''}" data-act="daynote" data-d="${d}" title="Dönem ve gün notunu düzenle"><span class="dw">${DS[dow(d)]}${d===TODAY?'<span class="today-dot" title="Bugün"></span>':''}</span><span class="dn num">${parse(d).getUTCDate()}</span><span>${codePills(d)}</span>${S.dayPer[d]?'<span class="tag" style="color:var(--muted)">dönem elle</span>':''}${HOL[d]?`<span class="tag" style="color:var(--bad)">${HOL[d]}</span>`:''}</button></td>${REG.filter(r=>r.id!=='izin').map(r=>cellHtml(d,r)).join('')}<td class="office"><div class="stack">${free.map(p=>`<span class="chip offc" title="${roleOf(p)}">${esc(p.name)}</span>`).join('')||'<span class="muted small">Herkes görevde</span>'}</div></td>${cellHtml(d,REG[9])}</tr>`}).join('');
+  const tray=S.staff.filter(p=>p.active).sort((a,b)=>isCtrl(b)-isCtrl(a)).map(p=>`<span class="chip ${isCtrl(p)?'ctrl':''}" style="--h:${hue(p.id)}" draggable="true" data-sid="${p.id}" title="${roleOf(p)} · son 28 gün saha: ${load(p.id,TODAY>=cur?TODAY:cur)} gün. Sürükleyip bir hücreye bırak.">${esc(p.name)}${isCtrl(p)?'<small>K</small>':''}</span>`).join('');
+  const tinted=Object.keys(S.ptint).filter(c=>S.ptint[c]).sort();
+  const notesBox=`<details class="fold card" data-fold="notes" ${fold.notes?'open':''}><summary><h3>Günlük notlar</h3><span class="pill">${nrows.length}</span><span class="sp"></span><button class="btn sm" data-act="qnote">+ Not ekle</button></summary>
+   ${nrows.length?`<table class="t"><thead><tr><th>Gün</th><th>Yer</th><th>Not</th><th class="noprint"></th></tr></thead><tbody>${nrows.map(x=>`<tr><td style="white-space:nowrap"><b>${fmtL(x.d)}</b></td><td>${x.r==='gun'?'Tüm gün':rn(x.r)}${x.who?`<div class="muted small">${esc(x.who)}</div>`:''}</td><td>${esc(x.t)}${(x.tags||[]).map(t=>` <span class="pill warn">#${esc(t)}</span>`).join('')}</td><td class="noprint"><button class="btn sm" data-act="${x.r==='gun'?'daynote':'cell'}" data-d="${x.d}" data-r="${x.r}">Düzenle</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted" style="margin:10px 0 0">Bu hafta için not yok. Bir hücreyi açıp “Not” alanını doldurabilir ya da “+ Not ekle” ile gün ve yer seçebilirsin.</p>'}</details>`;
+  const denBox=`<details class="fold card" data-fold="den" ${fold.den?'open':''}><summary><h3>Denetim</h3>${bad?`<span class="pill bad">${bad} çakışma</span>`:'<span class="pill good">Çakışma yok</span>'}${warn?`<span class="pill warn">${warn} uyarı</span>`:''}</summary>
+   <div class="row" style="margin-top:8px"><p class="muted small" style="margin:0;flex:1">Kişi çift yazılmış mı, takım iki yerde mi, araç bakımda mı, kapasite, art arda saha günü, defter yetkisi ve defter çakışması kontrol edilir.</p><label class="small noprint"><input type="checkbox" data-act="rulectrl" ${S.rules.needCtrl?'checked':''}> Her saha ekibinde kontrolör ara</label></div>
+   ${issues.length?`<div class="issues">${issues.map((i,k)=>`<div class="issue ${i.sev}"><span class="bar"></span><p><b>${i.d?fmtL(i.d):'Defter'}</b> · ${esc(i.msg)}</p>${i.fix?`<button class="btn sm noprint" data-act="fix" data-d="${i.d}" data-k="${k}">Düzelt</button>`:''}</div>`).join('')}</div>`:'<div class="ok">Bu hafta için çakışma yok.</div>'}</details>`;
+  return`<div class="sec"><h2>Hafta ${isoWeek(cur)} · ${fmt(cur)} – ${fmt(addDays(cur,4))} ${parse(cur).getUTCFullYear()}</h2>
+   <div class="row"><button class="btn" data-act="prev" aria-label="Önceki hafta">‹ Önceki</button><button class="btn" data-act="today">Bu hafta</button><button class="btn" data-act="next" aria-label="Sonraki hafta">Sonraki ›</button></div>
+   <span class="sp"></span><button class="btn" data-act="copyweek" title="Geçen haftanın saha ve merkez görevlerini boş günlere kopyalar">Geçen haftayı kopyala</button><button class="btn primary" data-act="autoplan" title="Boş günlere en az yüklü kontrolör ve anketörleri, takım ve araçla birlikte yazar">Boş günleri otomatik planla</button></div>
+  <div class="tiles"><div class="tile"><span>Saha görevi</span><b class="num">${cells}</b></div><div class="tile"><span>Sahadaki personel-gün</span><b class="num">${pd}</b></div><div class="tile ${bad?'bad':''}"><span>Çakışma</span><b class="num">${bad}</b></div><div class="tile"><span>Uyarı</span><b class="num">${warn}</b></div></div>
+  <div class="card tray"><span class="lbl">Personel tepsisi · sürükle bırak · K: kontrolör</span>${tray}</div>
+  <div class="opts"><label><input type="checkbox" data-act="tdef" ${showDef?'checked':''}> Defter sayısını göster <span class="muted small">(21 ve 22 dönemli günlerde)</span></label>${tinted.length?`<span class="muted small">Satırı boyalı dönemler: ${tinted.map(c=>`<span class="cp" style="${cvars(c)}">${esc(c)}</span>`).join('')}</span>`:''}</div>
+  <div class="gridwrap"><table class="grid">${cols}${head}<tbody>${body}</tbody></table></div>
+  <div class="folds">${notesBox}${denBox}</div>`}
+
