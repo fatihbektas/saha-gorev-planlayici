@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Saha görev planlayıcı</title>
 <meta name="claude:search" content="Anketör ve kontrolör saha görev planlayıcısı. Haftalık ve aylık çizelge, plaka ve takım bilgisi, renkli dönem aralıkları, ilçe defter yetkileri, günlük notlar, çakışma denetimi, otomatik adil planlama ve personel raporları içerir. Excel vardiya ve görev programının tarayıcı sürümü gibidir. Örnek veriyle açılır.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Düzen: üstte sekmeli çubuk, altta tam genişlikte çalışma alanı. Renkler Excel şablonundaki gruplarla aynı: mavi saha, turkuaz merkez, amber izin. */
 :root{
@@ -15,7 +12,7 @@
   --field:#2563eb;--field-soft:#eaf1ff;--center:#0d9488;--center-soft:#e6f7f5;--leave:#c2710c;--leave-soft:#fff4df;
   --bad:#d92d2d;--bad-soft:#fdeaea;--warn:#a85f00;--good:#15803d;--nav:#16213a;--navink:#e8eefc;
   --chip-bg-l:90%;--chip-fg-l:24%;--pt-l:96%;--pt2-l:90%;--ps-l:40%;
-  --fd:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--fb:'Manrope','Segoe UI',system-ui,sans-serif;
+  --fd:'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;--fb:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -634,7 +631,8 @@ function viewNotes(){
   <div class="card row" style="margin-bottom:14px"><label for="nDate" class="small muted"><b>Yeni not</b></label><input type="date" id="nDate" value="${TODAY}"><button class="btn primary" data-act="newnote">Not yaz</button><span class="sp"></span>
   <label for="nq" class="small muted">Ara</label><input type="text" id="nq" placeholder="Not içinde ara" value="${esc(noteQ)}"></div>
   <div class="row" style="margin-bottom:12px"><span class="small muted"><b>Etiket</b></span><button class="tagbtn ${noteTag?'':'on'}" data-act="ntag" data-t="">Tümü</button>${tags.map(t=>`<button class="tagbtn ${noteTag===t?'on':''}" data-act="ntag" data-t="${esc(t)}">#${esc(t)}</button>`).join('')}</div>
-  <div class="cols" id="noteList" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${noteList()}</div>`}
+  <div class="cols" id="noteList" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${noteList()}</div>
+  <div class="card" style="margin-top:18px"><h3>Yedekleme</h3><p class="muted small" style="margin:2px 0 10px">Veriler bu tarayıcıda tutulur. Tarayıcı verisi silinirse ya da başka bir bilgisayara geçilirse yedek dosyasından geri yüklenebilir. Haftada bir yedek almanı öneririm.</p><div class="row"><button class="btn primary" data-act="backup">Yedeği indir (.json)</button><label class="btn" style="cursor:pointer">Yedekten geri yükle<input type="file" accept=".json,application/json" data-act="restore" style="display:none"></label></div></div>`}
 
 function viewReport(){
   const [f,t,label]=period(per),st=stats(f,t),arr=Object.values(st.pp).filter(x=>x.p.active),wd=st.days.length;
@@ -709,6 +707,7 @@ function tidy(d,r){const c=cell(d,r);if(c&&!c.s.length&&!c.v&&!c.n&&!c.t)delete 
 function act(a,t,e){
   const d=t.dataset.d,r=t.dataset.r,id=t.dataset.id;
   switch(a){
+  case'backup':{try{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='planlayici-yedek-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Yedek dosyası indirildi')}catch(x){toast('Yedek indirilemedi')}break}
   case'tab':tab=t.dataset.k;render();break;
   case'prev':cur=addDays(cur,-7);render();break;case'next':cur=addDays(cur,7);render();break;case'today':cur=mondayOf(TODAY);render();break;
   case'cell':openCell(d,r);break;
@@ -779,6 +778,7 @@ document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act,id=t.dat
   if(t.id==='mteam'){dlg.draft.t=t.value||null;return}
   if(t.id==='cNote'){dlg.draft.n=t.value;return}
   if(t.id==='qDay'||t.id==='qReg'){const d=t.id==='qDay'?t.value:dlg.draft.d,r=t.id==='qReg'?t.value:dlg.draft.r;dlg.draft={d,r,text:noteText(d,r)};renderModal();return}
+  if(a==='restore'){const f=t.files&&t.files[0];t.value='';if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result);if(!j||!Array.isArray(j.staff)||!j.asg||typeof j.asg!=='object')throw 0;if(!confirm('Mevcut tüm veri yedekteki veriyle değiştirilecek. Devam edilsin mi?'))return;S=j;sanitize();migrate();save();render();toast('Yedek geri yüklendi')}catch(x){toast('Bu dosya geçerli bir yedek değil')}};rd.readAsText(f);return}
   switch(a){
   case'srole':push();P(id).role=t.value;save();render();break;
   case'vplate':V(id).plate=t.value;save();break;

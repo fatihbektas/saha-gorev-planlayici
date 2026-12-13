@@ -12,7 +12,7 @@ Anketörlerin ve kontrolörlerin saha görevlerini planlamak için tek dosyalık
 - Personel ve dönem raporları, A4 yatay yazdırma
 
 ## Kullanım
-`index.html` dosyasını tarayıcıda açmak yeterli. Veri tarayıcının localStorage alanında tutulur.
+`index.html` dosyasını Edge veya Chrome ile açmak yeterli, internet gerekmez. Veri tarayıcının localStorage alanında tutulur. Notlar sayfasının altındaki Yedekleme bölümünden .json yedek indirip geri yükleyebilirsin.
 
 ## Notlar
 `src/` altında derleme için parça dosyalar bulunur. Önek ve defter numaraları örnektir.

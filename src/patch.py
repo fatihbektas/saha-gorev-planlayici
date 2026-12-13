@@ -36,6 +36,13 @@ i=s.index('<script>'); s=s[:i]+rd('style2.css')+'\n'+s[i:]
 rep("function render(){renderTabs();$('#app').innerHTML=VIEWS[tab]();renderModal()}","function render(){renderTabs();const a=$('#app');a.className='v-'+tab;a.innerHTML=VIEWS[tab]();const w=$('.ddwrap');if(w){if(ddX===null){const n=w.querySelector('.dd-month.now');ddX=n?Math.max(0,n.offsetLeft-250):0}w.scrollLeft=ddX}renderModal()}")
 rep('Not eklemek için haftalık plandaki gün başlığına tıkla ya da aşağıdan tarih seç','Gün notları ve hücre notları birlikte listelenir. Yeni gün notu için tarih seç')
 rep('Haftalık ve aylık saha görev çizelgesi uygulaması. Personel ve araç listeleri, görev günü notları, çakışma denetimi, otomatik adil planlama, sürükle bırak atama ve ayrıntılı personel ve görev raporları içerir.','Anketör ve kontrolör saha görev planlayıcısı. Haftalık ve aylık çizelge, plaka ve takım bilgisi, renkli dönem aralıkları, ilçe defter yetkileri, günlük notlar, çakışma denetimi, otomatik adil planlama ve personel raporları içerir.')
+rep('<div class="cols" id="noteList" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${noteList()}</div>`}','<div class="cols" id="noteList" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${noteList()}</div>\n  <div class="card" style="margin-top:18px"><h3>Yedekleme</h3><p class="muted small" style="margin:2px 0 10px">Veriler bu tarayıcıda tutulur. Tarayıcı verisi silinirse ya da başka bir bilgisayara geçilirse yedek dosyasından geri yüklenebilir. Haftada bir yedek almanı öneririm.</p><div class="row"><button class="btn primary" data-act="backup">Yedeği indir (.json)</button><label class="btn" style="cursor:pointer">Yedekten geri yükle<input type="file" accept=".json,application/json" data-act="restore" style="display:none"></label></div></div>`}')
+import re as _re
+s=_re.sub(r'<link href="https://fonts\.googleapis\.com[^>]*>\n','',s)
+rep('<link rel="preconnect" href="https://fonts.googleapis.com">\n','')
+rep('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n','')
+rep("--fd:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--fb:'Manrope','Segoe UI',system-ui,sans-serif;","--fd:'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;--fb:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;")
+
 open('/home/claude/gorev-planlayici/index.html','w',encoding='utf-8').write(s)
 import re
 for w in ['drv','showNotes','cnote','\\.k\\b']:
