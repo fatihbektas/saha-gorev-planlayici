@@ -16,3 +16,10 @@ Anketörlerin ve kontrolörlerin saha görevlerini planlamak için tek dosyalık
 
 ## Notlar
 `src/` altında derleme için parça dosyalar bulunur. Önek ve defter numaraları örnektir.
+
+## Ortak kullanım (paylaşım klasörü)
+Edge veya Chrome'da üstteki **Ortak dosya** düğmesiyle kurum içi paylaşım klasörü seçilir.
+- Plan klasörde `plan.json` olarak tutulur. Aynı klasörde `plan.kilit.json` (kilit) ve son 14 günlük `plan-yedek-GG.json` dosyaları oluşur.
+- Birkaç kişi aynı anda salt okunur görüntüleyebilir, değişiklikler birkaç saniyede otomatik yansır.
+- Aynı anda yalnızca bir kişi düzenleyebilir ("Düzenlemeye geç"). Sekme kapanır ya da bilgisayar kilitlenirse kilit 90 saniyede düşer, gerekirse "Yine de devral" kullanılır.
+- Klasör yetkileri (kim okur, kim yazar) paylaşım alanının izinleriyle belirlenir.

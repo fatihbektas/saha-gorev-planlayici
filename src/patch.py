@@ -19,7 +19,7 @@ cut('function renderModal(){','function openCell(',rd('seg6.js'))
 cut('function openCell(','const closeM=',rd('seg6b.js'))
 cut('function act(a,t,e){','async function copy(',rd('seg7.js'))
 cut("document.addEventListener('change'","document.addEventListener('input'",rd('seg8.js'))
-rep('S=loadS();if(!S)seed();\nrender();',"""try{S=loadS();if(!S||!S.v||S.v<2)seed();else{sanitize();migrate()}render()}
+rep('S=loadS();if(!S)seed();\nrender();',rd('seg9.js')+"""try{S=loadS();if(!S||!S.v||S.v<2)seed();else{sanitize();migrate()}render()}
 catch(err){try{localStorage.removeItem(KEY)}catch(e){}
   try{seed();render();toast('Kayıtlı veri okunamadı, örnek veri yüklendi')}
   catch(e2){$('#app').innerHTML='<div class="card"><b>Sayfa yüklenemedi.</b><pre style="white-space:pre-wrap">'+esc(String((e2&&e2.stack)||e2))+'</pre></div>'}}""")
@@ -37,6 +37,9 @@ rep("function render(){renderTabs();$('#app').innerHTML=VIEWS[tab]();renderModal
 rep('Not eklemek için haftalık plandaki gün başlığına tıkla ya da aşağıdan tarih seç','Gün notları ve hücre notları birlikte listelenir. Yeni gün notu için tarih seç')
 rep('Haftalık ve aylık saha görev çizelgesi uygulaması. Personel ve araç listeleri, görev günü notları, çakışma denetimi, otomatik adil planlama, sürükle bırak atama ve ayrıntılı personel ve görev raporları içerir.','Anketör ve kontrolör saha görev planlayıcısı. Haftalık ve aylık çizelge, plaka ve takım bilgisi, renkli dönem aralıkları, ilçe defter yetkileri, günlük notlar, çakışma denetimi, otomatik adil planlama ve personel raporları içerir.')
 rep('<div class="cols" id="noteList" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${noteList()}</div>`}','<div class="cols" id="noteList" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${noteList()}</div>\n  <div class="card" style="margin-top:18px"><h3>Yedekleme</h3><p class="muted small" style="margin:2px 0 10px">Veriler bu tarayıcıda tutulur. Tarayıcı verisi silinirse ya da başka bir bilgisayara geçilirse yedek dosyasından geri yüklenebilir. Haftada bir yedek almanı öneririm.</p><div class="row"><button class="btn primary" data-act="backup">Yedeği indir (.json)</button><label class="btn" style="cursor:pointer">Yedekten geri yükle<input type="file" accept=".json,application/json" data-act="restore" style="display:none"></label></div></div>`}')
+rep('<button class="ghost" data-act="undo" title="Geri al (Ctrl Z)" id="undoBtn">','<button class="ghost noprint" id="shBtn" data-sh="open">Ortak dosya</button>\n    <button class="ghost" data-act="undo" title="Geri al (Ctrl Z)" id="undoBtn">')
+rep('</header>\n<main id="app"></main>','</header>\n<div id="shBar" hidden></div>\n<dialog id="shDlg"></dialog>\n<main id="app"></main>')
+rep("function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}","function save(){if(typeof SH!=='undefined'&&SH.mode==='view')return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof shSaved==='function')shSaved()}")
 import re as _re
 s=_re.sub(r'<link href="https://fonts\.googleapis\.com[^>]*>\n','',s)
 rep('<link rel="preconnect" href="https://fonts.googleapis.com">\n','')
