@@ -72,5 +72,3 @@ input.def.warn{border-color:var(--leave);background:var(--leave-soft)}
   @page{size:A4 landscape;margin:8mm}
 }
 </style>
-
-.grid .g1 th{text-align:center}

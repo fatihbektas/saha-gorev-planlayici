@@ -40,6 +40,7 @@ rep('<div class="cols" id="noteList" style="grid-template-columns:repeat(auto-fi
 rep('<button class="ghost" data-act="undo" title="Geri al (Ctrl Z)" id="undoBtn">','<button class="ghost noprint" id="shBtn" data-sh="open">Ortak dosya</button>\n    <button class="ghost" data-act="undo" title="Geri al (Ctrl Z)" id="undoBtn">')
 rep('</header>\n<main id="app"></main>','</header>\n<div id="shBar" hidden></div>\n<dialog id="shDlg"></dialog>\n<main id="app"></main>')
 rep("function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}","function save(){if(typeof SH!=='undefined'&&SH.mode==='view')return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof shSaved==='function')shSaved()}")
+rep('font-family:var(--fd);font-size:13px;text-align:left}','font-family:var(--fd);font-size:13px;text-align:center}')
 import re as _re
 s=_re.sub(r'<link href="https://fonts\.googleapis\.com[^>]*>\n','',s)
 rep('<link rel="preconnect" href="https://fonts.googleapis.com">\n','')
