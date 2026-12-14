@@ -16,6 +16,16 @@ const defPcol=()=>({'21':'mor','22':'turkuaz','41':'mavi','42':'yesil','43':'tur
 /* Dönem: günlere başlangıç-bitiş aralığından otomatik yerleşir, S.dayPer[gün] varsa elle düzenlenmiştir */
 function codesOf(d){if(S.dayPer&&S.dayPer[d])return S.dayPer[d];return uniq(S.periods.filter(p=>d>=p.s&&d<=p.e).map(p=>p.c)).sort()}
 const rowTint=d=>codesOf(d).find(c=>S.ptint&&S.ptint[c])||null;
+/* Konaklamalı görev: birden fazla gün/yerleşim hücresi c.g ile bağlanır, personel-araç-takım bağlı hücrelerde eşitlenir */
+function tripCells(){const m={};for(const[d,day]of Object.entries(S.asg||{}).sort())for(const[r,c]of Object.entries(day))if(c&&c.g)(m[c.g]=m[c.g]||[]).push({d,r,c});return m}
+const sigOf=c=>JSON.stringify([[...(c.s||[])].sort(),c.v||null,c.t||null]);
+function syncTrips(){S.trips=S.trips||{};const m=tripCells();
+  for(const g of Object.keys(S.trips))if(!m[g])delete S.trips[g];
+  for(const[g,L]of Object.entries(m)){
+    if(L.length<2){delete L[0].c.g;delete S.trips[g];continue}
+    const old=S.trips[g]&&S.trips[g].sig,src=old?L.find(x=>sigOf(x.c)!==old):L[0];
+    if(src)for(const x of L)if(x!==src){x.c.s=[...src.c.s];x.c.v=src.c.v||null;x.c.t=src.c.t||null}
+    S.trips[g]={sig:sigOf((src||L[0]).c)}}}
 const PERCODES=['21','22','41','42','43','44'];
 const allCodes=()=>uniq([...S.periods.map(p=>p.c),'21','22','41','42','43','44']).sort();
 const codePills=d=>codesOf(d).map(c=>`<span class="cp" style="${cvars(c)}">${esc(c)}</span>`).join('');
@@ -61,7 +71,7 @@ function seedDef(){
   const e=S.dd[dkey(ym,'21')]['fatsa|4'];if(e)e.a=''}   /* örnek: anketörü seçilmemiş defter */
 /* Kayıtlı veri eksik ya da bozuksa sayfa açılmasın diye alanları tamamlar */
 function sanitize(){
-  S.staff=S.staff||[];S.vehicles=S.vehicles||[];S.teams=S.teams||[];S.periods=S.periods||[];S.notes=S.notes||{};S.dayPer=S.dayPer||{};
+  S.staff=S.staff||[];S.vehicles=S.vehicles||[];S.teams=S.teams||[];S.periods=S.periods||[];S.notes=S.notes||{};S.dayPer=S.dayPer||{};S.trips=S.trips||{};
   S.rules=S.rules||{needCtrl:false};S.pcol=S.pcol||defPcol();S.ptint=S.ptint||{};S.pool=S.pool||{};S.dd=S.dd||{};S.asg=S.asg||{};
   DEFREG.forEach(R=>{if(!S.pool[R.id])S.pool[R.id]={p:DEFPFX[R.id],t:'1-4'}});
   S.staff.forEach(p=>{if(!p.role)p.role='Anketör'});

@@ -21,3 +21,5 @@ document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act,id=t.dat
   case'tdef':showDef=t.checked;render();break;
   case'rulectrl':S.rules.needCtrl=t.checked;save();render();break;
   }});
+
+document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('td[data-g]');document.querySelectorAll('td.tripon').forEach(x=>{if(x!==t&&(!t||x.dataset.g!==t.dataset.g))x.classList.remove('tripon')});if(t)document.querySelectorAll('td[data-g="'+t.dataset.g+'"]').forEach(x=>x.classList.add('tripon'))});
