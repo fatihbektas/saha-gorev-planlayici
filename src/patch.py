@@ -41,13 +41,24 @@ rep('<button class="ghost" data-act="undo" title="Geri al (Ctrl Z)" id="undoBtn"
 rep('</header>\n<main id="app"></main>','</header>\n<div id="shBar" hidden></div>\n<dialog id="shDlg"></dialog>\n<main id="app"></main>')
 rep("function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}","function save(){if(typeof SH!=='undefined'&&SH.mode==='view')return;try{syncTrips()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof shSaved==='function')shSaved()}")
 rep('font-family:var(--fd);font-size:13px;text-align:left}','font-family:var(--fd);font-size:13px;text-align:center}')
+rep('    Saha görev planlayıcı\n  </div>','    Saha planlayıcı\n  </div>')
+rep('Ara ve komut <kbd>Ctrl K</kbd>','Ara <kbd>Ctrl K</kbd>')
 import re as _re
 s=_re.sub(r'<link href="https://fonts\.googleapis\.com[^>]*>\n','',s)
 rep('<link rel="preconnect" href="https://fonts.googleapis.com">\n','')
 rep('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n','')
 rep("--fd:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--fb:'Manrope','Segoe UI',system-ui,sans-serif;","--fd:'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;--fb:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;")
 
-open('/home/claude/gorev-planlayici/index.html','w',encoding='utf-8').write(s)
+import os,json
+i=s.index('function viewReport(){');j=s.index('const VIEWS=')
+s=s[:i]+rd('rep.js')+'\n\n'+s[j:]
+if os.path.exists('/home/claude/parts/style3.css'):
+    k=s.rindex('</style>');s=s[:k]+rd('style3.css')+'\n'+s[k:]
+if os.environ.get('REAL'):
+    jj=json.dumps(json.loads(open('/home/claude/realseed.json',encoding='utf-8').read()),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+    i=s.index('<script>');s=s[:i]+'<script>window.REALSEED='+jj+';</script>\n'+s[i:]
+OUT=os.environ.get('OUT','/home/claude/gorev-planlayici/index.html')
+open(OUT,'w',encoding='utf-8').write(s)
 import re
 for w in ['drv','showNotes','cnote','\\.k\\b']:
     print(w,[m.start() for m in re.finditer(w,s)][:5])

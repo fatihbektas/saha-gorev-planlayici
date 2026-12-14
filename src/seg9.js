@@ -2,7 +2,7 @@
 const SH={mode:'local',dir:null,lastMod:0,id:Math.random().toString(36).slice(2,10),user:'',hb:0,poll:0,wt:0,busy:false,pi:6000,msg:'',saved:0,holder:null,bk:''};
 const SHF='plan.json',SHL='plan.kilit.json',SH_STALE=90000;
 try{SH.user=localStorage.getItem('gp-user')||''}catch(e){}
-const RO_OK=new Set(['tab','prev','next','today','mprev','mnext','mtoday','goweek','dprev','dnext','dtoday','theme','palette','per','rptp','copysum','copycsv','mclose','ntag','backup','shopen']);
+const RO_OK=new Set(['tab','prev','next','today','mprev','mnext','mtoday','goweek','dprev','dnext','dtoday','theme','palette','per','rptp','copysum','copycsv','mclose','ntag','backup','shopen','rtab','rsort','rdl','rfut','rdate','rpsel','rper']);
 const shSup=()=>typeof window.showDirectoryPicker==='function';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const hhmm=ms=>new Date(ms).toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'});

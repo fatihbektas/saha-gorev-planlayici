@@ -2,13 +2,7 @@ function tidy(d,r){const c=cell(d,r);if(c&&!c.s.length&&!c.v&&!c.n&&!c.t)delete 
 function act(a,t,e){
   const d=t.dataset.d,r=t.dataset.r,id=t.dataset.id;
   switch(a){
-  case'backup':{(async()=>{const name='planlayici-yedek-'+TODAY+'.json',txt=JSON.stringify(S,null,1);
-    try{
-      if(window.claude&&typeof claude.use==='function'){const dl=await claude.use('downloads');
-        if(!dl)return toast('Bu görünümde dosya indirme kapalı. index.html dosyasını bilgisayarında açarak yedek alabilirsin');
-        await dl.save({filename:name,data:txt});toast('Yedek kaydedildi')}
-      else{const b=new Blob([txt],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Yedek dosyası indirildi')}
-    }catch(x){if(x&&x.code==='declined')return;toast('Yedek indirilemedi')}})();break}
+  case'backup':saveFile('planlayici-yedek-'+TODAY+'.json',JSON.stringify(S,null,1),'application/json');break
   case'tab':tab=t.dataset.k;render();break;
   case'prev':cur=addDays(cur,-7);render();break;case'next':cur=addDays(cur,7);render();break;case'today':cur=mondayOf(TODAY);render();break;
   case'cell':openCell(d,r);break;
@@ -43,7 +37,11 @@ function act(a,t,e){
   case'newnote':openDay($('#nDate').value||TODAY);break;
   case'ntag':noteTag=t.dataset.t;render();break;
   case'per':per=t.dataset.k;render();break;
-  case'rptp':tab='rapor';rptPerson=id;render();if(id){const x=$('#pdetail');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})}break;
+  case'rptp':tab='rapor';rt='personel';rptPerson=id;render();if(id){const x=$('#pdetail');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})}break;
+  case'rtab':rt=t.dataset.k;rsk=({personel:'saha',yer:'days',arac:'days'})[rt]||'n';rsd=-1;render();break;
+  case'rsort':{const k=t.dataset.k;if(rsk===k)rsd=-rsd;else{rsk=k;rsd=(k==='n'||k==='plate')?1:-1}render();break}
+  case'rdl':{const[f]=rRange();saveFile('rapor-'+rt+'-'+f+'.csv',reportCsv(),'text/csv');break}
+  case'rper':per='p:'+id;rt='ozet';render();scrollTo(0,0);break;
   case'copysum':copy($('#sumText').textContent);break;
   case'copycsv':{const[f,tt]=period(per),st=stats(f,tt);copy(['Personel;Rol;Saha;Merkez;Izin;Is yeri;En uzun saha serisi',...Object.values(st.pp).filter(x=>x.p.active).map(x=>[x.p.name,roleOf(x.p),x.saha,x.merkez,x.izin,x.ofis,x.max].join(';'))].join('\n'));break}
   case'mtog':{dlg.draft.n=($('#cNote')||{value:dlg.draft.n}).value;const s=dlg.draft.s,i=s.indexOf(id);if(i>=0)s.splice(i,1);else s.push(id);renderModal();break}

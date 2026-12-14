@@ -96,6 +96,7 @@ function migrate(){
     S.trips={};S.v=8;save()}}
 
 function seed(){
+  if(window.REALSEED){S=JSON.parse(JSON.stringify(window.REALSEED));sanitize();migrate();save();return}
   const st=[['abdullah','Abdullah','Anketör'],['erol','Erol','Kontrolör'],['fatma','Fatma','Anketör'],['hasan','Hasan','Kontrolör'],['hatice','Hatice','Anketör'],['gokhanb','Gökhan B.','Anketör'],['gokhant','Gökhan T.','Anketör'],['kamuran','Kamuran','Kontrolör'],['muzaffer','Muzaffer','Anketör'],['oben','Oben','Anketör'],['sefa','Sefa','Anketör'],['tayfun','Tayfun','Anketör'],['zeynep','Zeynep','Anketör']].map(([id,name,role])=>({id,name,role,active:true}));
   const vehicles=[{id:'a1',name:'Doblo 1',plate:'61 XX 101',cap:5,maint:false,drvName:'Mehmet Kaya',drvTel:'0500 000 00 01'},{id:'a2',name:'Doblo 2',plate:'61 XX 102',cap:5,maint:false,drvName:'Ali Demir',drvTel:'0500 000 00 02'},{id:'a3',name:'Egea',plate:'61 XX 103',cap:4,maint:false,drvName:'Hasan Çelik',drvTel:'0500 000 00 03'},{id:'a4',name:'Minibüs',plate:'61 XX 104',cap:8,maint:true,drvName:'Veli Arslan',drvTel:'0500 000 00 04'}];
   const mon=mondayOf(TODAY),a=n=>addDays(mon,n);

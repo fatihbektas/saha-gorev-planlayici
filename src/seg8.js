@@ -18,6 +18,9 @@ document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act,id=t.dat
   case'ptint':S.ptint[t.dataset.c]=t.checked;save();render();break;
   case'dda':{const k=t.dataset.key,ref=t.dataset.ref;S.dd[k]=S.dd[k]||{};const e=S.dd[k][ref]=S.dd[k][ref]||{a:'',k:''};e[a==='dda'?'a':'k']=t.value;save();const y=scrollY;render();scrollTo(0,y);break}
   case'pool':{const R=t.dataset.r,k=t.dataset.k;S.pool[R]=S.pool[R]||{p:'',t:''};S.pool[R][k]=k==='p'?t.value.trim().toUpperCase():t.value.trim();save();render();break}
+  case'rfut':rfut=t.checked;render();break;
+  case'rdate':if(t.value){if(t.dataset.k==='f')rf=t.value;else rto=t.value;render()}break;
+  case'rpsel':per=t.value||'month';render();break;
   case'tdef':showDef=t.checked;render();break;
   case'rulectrl':S.rules.needCtrl=t.checked;save();render();break;
   }});
