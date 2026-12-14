@@ -16,6 +16,7 @@ const defPcol=()=>({'21':'mor','22':'turkuaz','41':'mavi','42':'yesil','43':'tur
 /* Dönem: günlere başlangıç-bitiş aralığından otomatik yerleşir, S.dayPer[gün] varsa elle düzenlenmiştir */
 function codesOf(d){if(S.dayPer&&S.dayPer[d])return S.dayPer[d];return uniq(S.periods.filter(p=>d>=p.s&&d<=p.e).map(p=>p.c)).sort()}
 const rowTint=d=>codesOf(d).find(c=>S.ptint&&S.ptint[c])||null;
+const PERCODES=['21','22','41','42','43','44'];
 const allCodes=()=>uniq([...S.periods.map(p=>p.c),'21','22','41','42','43','44']).sort();
 const codePills=d=>codesOf(d).map(c=>`<span class="cp" style="${cvars(c)}">${esc(c)}</span>`).join('');
 
@@ -67,17 +68,18 @@ function sanitize(){
   for(const day of Object.values(S.asg))for(const[r,c]of Object.entries(day)){if(!c||typeof c!=='object'){delete day[r];continue}c.s=Array.isArray(c.s)?c.s:[]}
   for(const m of Object.values(S.dd))for(const e of Object.values(m))if(e&&typeof e==='object')delete e.k}
 function migrate(){
-  if(S.v>=6)return;
-  if(S.v<3){S.pcol=S.pcol||defPcol();S.ptint=S.ptint||{'21':true,'22':true};S.vehicles.forEach(v=>{if(v.drvName===undefined){v.drvName='';v.drvTel=''}})}
-  S.pool=newPool();delete S.def;S.dd={};seedDef();S.v=6;save()}
+  if(S.v<6){
+    if(S.v<3){S.pcol=S.pcol||defPcol();S.ptint=S.ptint||{'21':true,'22':true};S.vehicles.forEach(v=>{if(v.drvName===undefined){v.drvName='';v.drvTel=''}})}
+    S.pool=newPool();delete S.def;S.dd={};seedDef();S.v=6}
+  if(S.v<7){ /* örnek dönem aralıklarını temizle: dönemler Dönemler sayfasından girilir */
+    if(S.periods.length&&S.periods.every(p=>/^p\d$/.test(p.id)))S.periods=[];S.v=7;save()}}
 
 function seed(){
   const st=[['abdullah','Abdullah','Anketör'],['erol','Erol','Kontrolör'],['fatma','Fatma','Anketör'],['hasan','Hasan','Kontrolör'],['hatice','Hatice','Anketör'],['gokhanb','Gökhan B.','Anketör'],['gokhant','Gökhan T.','Anketör'],['kamuran','Kamuran','Kontrolör'],['muzaffer','Muzaffer','Anketör'],['oben','Oben','Anketör'],['sefa','Sefa','Anketör'],['tayfun','Tayfun','Anketör'],['zeynep','Zeynep','Anketör']].map(([id,name,role])=>({id,name,role,active:true}));
   const vehicles=[{id:'a1',name:'Doblo 1',plate:'61 XX 101',cap:5,maint:false,drvName:'Mehmet Kaya',drvTel:'0500 000 00 01'},{id:'a2',name:'Doblo 2',plate:'61 XX 102',cap:5,maint:false,drvName:'Ali Demir',drvTel:'0500 000 00 02'},{id:'a3',name:'Egea',plate:'61 XX 103',cap:4,maint:false,drvName:'Hasan Çelik',drvTel:'0500 000 00 03'},{id:'a4',name:'Minibüs',plate:'61 XX 104',cap:8,maint:true,drvName:'Veli Arslan',drvTel:'0500 000 00 04'}];
   const mon=mondayOf(TODAY),a=n=>addDays(mon,n);
-  S={v:6,staff:st,vehicles,teams:[{id:'t1',name:'Takım 1'},{id:'t2',name:'Takım 2'},{id:'t3',name:'Takım 3'}],
-   periods:[{id:'p1',c:'41',s:a(-14),e:a(11)},{id:'p2',c:'42',s:a(-7),e:a(18)},{id:'p3',c:'21',s:a(-28),e:a(-24)},{id:'p4',c:'22',s:a(-21),e:a(-17)},{id:'p5',c:'21',s:a(0),e:a(4)},{id:'p6',c:'22',s:a(7),e:a(11)},{id:'p7',c:'43',s:a(7),e:a(25)},{id:'p8',c:'44',s:a(14),e:a(32)}],
-   pcol:defPcol(),ptint:{'21':true,'22':true},dayPer:{},pool:newPool(),dd:{},rules:{needCtrl:false},asg:{},notes:{}};
+  S={v:7,staff:st,vehicles,teams:[{id:'t1',name:'Takım 1'},{id:'t2',name:'Takım 2'},{id:'t3',name:'Takım 3'}],
+   periods:[],   pcol:defPcol(),ptint:{'21':true,'22':true},dayPer:{},pool:newPool(),dd:{},rules:{needCtrl:false},asg:{},notes:{}};
   const start=addDays(mon,-42);
   for(let i=0;i<47;i++){
     const d=addDays(start,i);if(dow(d)>4||HOL[d])continue;

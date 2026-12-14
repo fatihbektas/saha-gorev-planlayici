@@ -31,7 +31,7 @@ function act(a,t,e){
   case'tadd':{const v=$('#tName').value.trim();if(!v)return toast('Önce takım adını yaz');push();S.teams.push({id:'t'+Date.now().toString(36),name:v});save();render();break}
   case'tdel':if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Emin misin?';setTimeout(()=>{t.dataset.sure='';t.textContent='Sil'},2500);break}
     push();S.teams=S.teams.filter(x=>x.id!==id);Object.values(S.asg).forEach(day=>Object.values(day).forEach(c=>{if(c.t===id)c.t=null}));save();render();break;
-  case'padd':{const c=$('#pCode').value.trim(),s=$('#pS').value,en=$('#pE').value;if(!c||!s||!en)return toast('Dönem, başlangıç ve bitiş gerekli');if(en<s)return toast('Bitiş tarihi başlangıçtan önce olamaz');push();S.periods.push({id:'p'+Date.now().toString(36),c,s,e:en});save();render();break}
+  case'padd':{const c=t.dataset.c,s=$('#pS-'+c).value,en=$('#pE-'+c).value;if(!c||!s||!en)return toast('Başlangıç ve bitiş tarihini seç');if(en<s)return toast('Bitiş tarihi başlangıçtan önce olamaz');push();S.periods.push({id:'p'+Date.now().toString(36),c,s,e:en});save();render();break}
   case'pdel':push();S.periods=S.periods.filter(x=>x.id!==id);save();render();break;
   case'pcolor':push();S.pcol[t.dataset.c]=t.dataset.k;save();render();break;
   case'newnote':openDay($('#nDate').value||TODAY);break;
