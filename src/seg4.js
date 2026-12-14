@@ -15,7 +15,7 @@ function viewPlan(){
   const days=[0,1,2,3,4].map(i=>addDays(cur,i)),an=days.map(analyze),flags=new Set(an.flatMap(a=>[...a.flag])),dayIssues=an.flatMap(a=>a.out),issues=[...dayIssues,...planDefIssues(days)];
   let cells=0,pd=0;days.forEach(d=>{for(const r of FIELD){const c=cell(d,r.id);if(c&&c.s.length){cells++;pd+=c.s.length}}});
   const bad=issues.filter(i=>i.sev==='bad').length,warn=issues.length-bad,nrows=noteRows(days);
-  const cols='<colgroup><col style="width:64px">'+'<col>'.repeat(9)+'<col style="width:190px"><col style="width:140px"></colgroup>';
+  const cols='<colgroup><col style="width:64px">'+'<col>'.repeat(9)+'<col style="width:150px"><col style="width:104px"></colgroup>';
   const head=`<thead><tr class="g1"><th class="g-gen">Genel</th><th colspan="7" class="g-saha">Dış saha görevleri</th><th colspan="2" class="g-merkez">Merkez ve yerel</th><th class="g-gen">İş yerinde</th><th class="g-izin">İzin</th></tr>
   <tr class="g2"><th>Gün · Dönem</th>${FIELD.map(r=>`<th class="t-saha">${r.n}</th>`).join('')}<th class="t-merkez">Akçaabat</th><th class="t-merkez">Ortahisar</th><th>Çalışan listesi</th><th class="t-izin">İzinli</th></tr></thead>`;
   const cellHtml=(d,r)=>{const c=cell(d,r.id)||{s:[],v:null,t:null,n:''},hol=HOL[d],b=flags.has(d+'|'+r.id),vb=flags.has(d+'|'+r.id+'|v'),wc=flags.has(d+'|'+r.id+'|w'),lab=vehLabel(c);

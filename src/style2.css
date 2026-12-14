@@ -5,7 +5,7 @@
 .cp.big{font-size:16px;padding:2px 10px;border-radius:7px}
 .tagbtn[style*="--ph"]{border-color:hsl(var(--ph) var(--psat) var(--ps-l))}
 .tagbtn[style*="--ph"].on{background:hsl(var(--ph) var(--psat) var(--ps-l));color:var(--panel)}
-table.grid{min-width:1960px}
+table.grid{min-width:0;width:100%}
 .grid td:first-child,.grid th:first-child{padding:4px 3px}
 .grid td:first-child .daycell{padding:1px;gap:1px}
 .grid td:first-child .daycell .dn{font-size:19px}
