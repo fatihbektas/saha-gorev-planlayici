@@ -2,7 +2,13 @@ function tidy(d,r){const c=cell(d,r);if(c&&!c.s.length&&!c.v&&!c.n&&!c.t)delete 
 function act(a,t,e){
   const d=t.dataset.d,r=t.dataset.r,id=t.dataset.id;
   switch(a){
-  case'backup':{try{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='planlayici-yedek-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Yedek dosyası indirildi')}catch(x){toast('Yedek indirilemedi')}break}
+  case'backup':{(async()=>{const name='planlayici-yedek-'+TODAY+'.json',txt=JSON.stringify(S,null,1);
+    try{
+      if(window.claude&&typeof claude.use==='function'){const dl=await claude.use('downloads');
+        if(!dl)return toast('Bu görünümde dosya indirme kapalı. index.html dosyasını bilgisayarında açarak yedek alabilirsin');
+        await dl.save({filename:name,data:txt});toast('Yedek kaydedildi')}
+      else{const b=new Blob([txt],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Yedek dosyası indirildi')}
+    }catch(x){if(x&&x.code==='declined')return;toast('Yedek indirilemedi')}})();break}
   case'tab':tab=t.dataset.k;render();break;
   case'prev':cur=addDays(cur,-7);render();break;case'next':cur=addDays(cur,7);render();break;case'today':cur=mondayOf(TODAY);render();break;
   case'cell':openCell(d,r);break;
