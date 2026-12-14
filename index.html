@@ -342,6 +342,10 @@ const defPcol=()=>({'21':'mor','22':'turkuaz','41':'mavi','42':'yesil','43':'tur
 /* Dönem: günlere başlangıç-bitiş aralığından otomatik yerleşir, S.dayPer[gün] varsa elle düzenlenmiştir */
 function codesOf(d){if(S.dayPer&&S.dayPer[d])return S.dayPer[d];return uniq(S.periods.filter(p=>d>=p.s&&d<=p.e).map(p=>p.c)).sort()}
 const rowTint=d=>codesOf(d).find(c=>S.ptint&&S.ptint[c])||null;
+/* Sayfa içi onay kutusu (artifact önizlemesi tarayıcı confirm() penceresini engelliyor) */
+function askC(msg,ok){return new Promise(res=>{let d=document.getElementById('askDlg');if(!d){d=document.createElement('dialog');d.id='askDlg';d.style.cssText='border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:20px;max-width:440px;width:90vw';document.body.appendChild(d)}
+  d.innerHTML=`<p style="margin:0 0 14px;line-height:1.45">${esc(msg)}</p><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-v="0">Vazgeç</button><button class="btn primary" data-v="1">${esc(ok||'Devam et')}</button></div>`;
+  const fin=v=>{d.onclose=null;if(d.open)d.close();res(v)};d.onclick=e=>{const b=e.target.closest('[data-v]');if(b)fin(b.dataset.v==='1')};d.onclose=()=>fin(false);d.showModal()})}
 /* Konaklamalı görev: birden fazla gün/yerleşim hücresi c.g ile bağlanır, personel-araç-takım bağlı hücrelerde eşitlenir */
 function tripCells(){const m={};for(const[d,day]of Object.entries(S.asg||{}).sort())for(const[r,c]of Object.entries(day))if(c&&c.g)(m[c.g]=m[c.g]||[]).push({d,r,c});return m}
 const sigOf=c=>JSON.stringify([[...(c.s||[])].sort(),c.v||null,c.t||null]);
@@ -779,12 +783,12 @@ function act(a,t,e){
   case'copycsv':{const[f,tt]=period(per),st=stats(f,tt);copy(['Personel;Rol;Saha;Merkez;Izin;Is yeri;En uzun saha serisi',...Object.values(st.pp).filter(x=>x.p.active).map(x=>[x.p.name,roleOf(x.p),x.saha,x.merkez,x.izin,x.ofis,x.max].join(';'))].join('\n'));break}
   case'mtog':{dlg.draft.n=($('#cNote')||{value:dlg.draft.n}).value;const s=dlg.draft.s,i=s.indexOf(id);if(i>=0)s.splice(i,1);else s.push(id);renderModal();break}
   case'mclose':closeM();break;
-  case'tripadd':{const{d,r,draft}=dlg,d2=($('#tripD')||{}).value,r2=($('#tripR')||{}).value;
+  case'tripadd':{(async()=>{const{d,r,draft}=dlg,d2=($('#tripD')||{}).value,r2=($('#tripR')||{}).value;
     if(!draft.s.length)return toast('Önce göreve personel ekle');if(!d2||!r2||(d2===d&&r2===r))return toast('Bağlanacak farklı bir gün ve yerleşim seç');
-    const t2=cell(d2,r2);if(t2&&t2.s.length&&!confirm(rn(r2)+' · '+fmtL(d2)+' hücresindeki atama bu görevle değiştirilecek. Devam edilsin mi?'))return;
+    const t2=cell(d2,r2);if(t2&&t2.s.length&&!await askC(rn(r2)+' · '+fmtL(d2)+' hücresindeki atama bu görevle değiştirilecek. Devam edilsin mi?','Değiştir'))return;
     push();const n=($('#cNote')||{value:draft.n}).value.trim(),c=cell(d,r,1);c.s=[...draft.s];c.v=draft.v||null;c.t=draft.t||null;c.n=n;
     const x=cell(d2,r2,1);x.s=[...draft.s];x.v=c.v;x.t=c.t;const g=c.g||x.g||('t'+Date.now().toString(36));c.g=g;x.g=g;delete S.trips[g];
-    save();closeM();render();toast(rn(r)+' ve '+rn(r2)+' konaklamalı görev olarak bağlandı');break}
+    save();closeM();render();toast(rn(r)+' ve '+rn(r2)+' konaklamalı görev olarak bağlandı')})();break}
   case'tripun':{const c=cell(dlg.d,dlg.r);push();if(c)delete c.g;save();closeM();render();toast('Konaklamalı bağlantı kaldırıldı');break}
   case'mclear':dlg.draft={s:[],v:null,t:null,n:''};renderModal();break;
   case'msave':{push();const{d,r,draft}=dlg,n=($('#cNote')||{value:draft.n}).value.trim();
@@ -817,7 +821,7 @@ document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act,id=t.dat
   if(t.id==='mteam'){dlg.draft.t=t.value||null;return}
   if(t.id==='cNote'){dlg.draft.n=t.value;return}
   if(t.id==='qDay'||t.id==='qReg'){const d=t.id==='qDay'?t.value:dlg.draft.d,r=t.id==='qReg'?t.value:dlg.draft.r;dlg.draft={d,r,text:noteText(d,r)};renderModal();return}
-  if(a==='restore'){const f=t.files&&t.files[0];t.value='';if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result);if(!j||!Array.isArray(j.staff)||!j.asg||typeof j.asg!=='object')throw 0;if(!confirm('Mevcut tüm veri yedekteki veriyle değiştirilecek. Devam edilsin mi?'))return;S=j;sanitize();migrate();save();render();toast('Yedek geri yüklendi')}catch(x){toast('Bu dosya geçerli bir yedek değil')}};rd.readAsText(f);return}
+  if(a==='restore'){const f=t.files&&t.files[0];t.value='';if(!f)return;const rd=new FileReader();rd.onload=async()=>{try{const j=JSON.parse(rd.result);if(!j||!Array.isArray(j.staff)||!j.asg||typeof j.asg!=='object')throw 0;if(!await askC('Mevcut tüm veri yedekteki veriyle değiştirilecek. Devam edilsin mi?','Geri yükle'))return;S=j;sanitize();migrate();save();render();toast('Yedek geri yüklendi')}catch(x){toast('Bu dosya geçerli bir yedek değil')}};rd.readAsText(f);return}
   switch(a){
   case'srole':push();P(id).role=t.value;save();render();break;
   case'vplate':V(id).plate=t.value;save();break;
@@ -902,7 +906,7 @@ async function shConnect(){
   try{await idbSet('dir',dir);const r=await rdJson(SHF);
     if(!r){if(!await lockTake(false))throw new Error('Kilit alınamadı');SH.mode='edit';SH.lastMod=await wrJson(SHF,S);SH.saved=Date.now();shTimers();toast('Klasörde plan.json oluşturuldu')}
     else{if(!planOK(r.j))throw new Error('plan.json bozuk');
-      if(!confirm('Klasörde plan.json var. Bu bilgisayardaki yerel veri yerine klasördeki plan kullanılacak. Devam edilsin mi?')){SH.dir=null;SH.busy=false;return}
+      if(!await askC('Klasörde plan.json var. Bu bilgisayardaki yerel veri yerine klasördeki plan kullanılacak. Devam edilsin mi?','Klasördeki planı kullan')){SH.dir=null;SH.busy=false;return}
       SH.mode='view';await shLoad();shTimers();await shPoll()}
   }catch(e){SH.mode='local';SH.dir=null;shErr(e)}
   SH.busy=false;shUI();const dd=$('#shDlg');if(SH.mode!=='local'&&dd.open)dd.close()}
@@ -910,7 +914,7 @@ async function shResume(){if(!SH.dir)return;try{const p=await SH.dir.requestPerm
 async function shEdit(force){
   if(!SH.user.trim())return toast('Önce adını yaz');
   SH.busy=true;try{
-    if(force&&!confirm('Şu an düzenleyen kişinin kaydedilmemiş değişiklikleri kaybolabilir. Yine de devralınsın mı?')){SH.busy=false;return}
+    if(force&&!await askC('Şu an düzenleyen kişinin kaydedilmemiş değişiklikleri kaybolabilir. Yine de devralınsın mı?','Devral')){SH.busy=false;return}
     if(!await lockTake(!!force)){SH.busy=false;await shPoll();return toast('Şu an başka biri düzenliyor')}
     await shLoad();SH.mode='edit';shTimers();toast('Düzenleme sende')}
   catch(e){shErr(e)}SH.busy=false;shUI()}
@@ -954,7 +958,7 @@ dialog#shDlg::backdrop{background:rgba(0,0,0,.4)}#shDlg h3{margin:0 0 8px}#shDlg
 @media print{#shBar,#shBtn{display:none!important}}`;document.head.appendChild(st)})();
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-sh]');if(!t)return;const a=t.dataset.sh;
   if(a==='open')shDlg(true);else if(a==='close')$('#shDlg').close();else if(a==='connect')shConnect();else if(a==='resume')shResume();else if(a==='edit')shEdit(false);else if(a==='force')shEdit(true);
-  else if(a==='release')shRelease();else if(a==='disc'){if(confirm('Ortak dosya bağlantısı kesilsin mi?'))shDisc()}});
+  else if(a==='release')shRelease();else if(a==='disc'){askC('Ortak dosya bağlantısı kesilsin mi?','Bağlantıyı kes').then(v=>{if(v)shDisc()})}});
 document.addEventListener('input',e=>{if(e.target.id==='shName'){SH.user=e.target.value;try{localStorage.setItem('gp-user',SH.user)}catch(x){}}});
 function shDlg(open){const d=$('#shDlg');if(!d)return;if(open&&!d.open)d.showModal();shUI()}
 function shUI(){const b=$('#shBtn'),bar=$('#shBar'),d=$('#shDlg');if(!b)return;

@@ -42,12 +42,12 @@ function act(a,t,e){
   case'copycsv':{const[f,tt]=period(per),st=stats(f,tt);copy(['Personel;Rol;Saha;Merkez;Izin;Is yeri;En uzun saha serisi',...Object.values(st.pp).filter(x=>x.p.active).map(x=>[x.p.name,roleOf(x.p),x.saha,x.merkez,x.izin,x.ofis,x.max].join(';'))].join('\n'));break}
   case'mtog':{dlg.draft.n=($('#cNote')||{value:dlg.draft.n}).value;const s=dlg.draft.s,i=s.indexOf(id);if(i>=0)s.splice(i,1);else s.push(id);renderModal();break}
   case'mclose':closeM();break;
-  case'tripadd':{const{d,r,draft}=dlg,d2=($('#tripD')||{}).value,r2=($('#tripR')||{}).value;
+  case'tripadd':{(async()=>{const{d,r,draft}=dlg,d2=($('#tripD')||{}).value,r2=($('#tripR')||{}).value;
     if(!draft.s.length)return toast('Önce göreve personel ekle');if(!d2||!r2||(d2===d&&r2===r))return toast('Bağlanacak farklı bir gün ve yerleşim seç');
-    const t2=cell(d2,r2);if(t2&&t2.s.length&&!confirm(rn(r2)+' · '+fmtL(d2)+' hücresindeki atama bu görevle değiştirilecek. Devam edilsin mi?'))return;
+    const t2=cell(d2,r2);if(t2&&t2.s.length&&!await askC(rn(r2)+' · '+fmtL(d2)+' hücresindeki atama bu görevle değiştirilecek. Devam edilsin mi?','Değiştir'))return;
     push();const n=($('#cNote')||{value:draft.n}).value.trim(),c=cell(d,r,1);c.s=[...draft.s];c.v=draft.v||null;c.t=draft.t||null;c.n=n;
     const x=cell(d2,r2,1);x.s=[...draft.s];x.v=c.v;x.t=c.t;const g=c.g||x.g||('t'+Date.now().toString(36));c.g=g;x.g=g;delete S.trips[g];
-    save();closeM();render();toast(rn(r)+' ve '+rn(r2)+' konaklamalı görev olarak bağlandı');break}
+    save();closeM();render();toast(rn(r)+' ve '+rn(r2)+' konaklamalı görev olarak bağlandı')})();break}
   case'tripun':{const c=cell(dlg.d,dlg.r);push();if(c)delete c.g;save();closeM();render();toast('Konaklamalı bağlantı kaldırıldı');break}
   case'mclear':dlg.draft={s:[],v:null,t:null,n:''};renderModal();break;
   case'msave':{push();const{d,r,draft}=dlg,n=($('#cNote')||{value:draft.n}).value.trim();

@@ -39,7 +39,7 @@ async function shConnect(){
   try{await idbSet('dir',dir);const r=await rdJson(SHF);
     if(!r){if(!await lockTake(false))throw new Error('Kilit alınamadı');SH.mode='edit';SH.lastMod=await wrJson(SHF,S);SH.saved=Date.now();shTimers();toast('Klasörde plan.json oluşturuldu')}
     else{if(!planOK(r.j))throw new Error('plan.json bozuk');
-      if(!confirm('Klasörde plan.json var. Bu bilgisayardaki yerel veri yerine klasördeki plan kullanılacak. Devam edilsin mi?')){SH.dir=null;SH.busy=false;return}
+      if(!await askC('Klasörde plan.json var. Bu bilgisayardaki yerel veri yerine klasördeki plan kullanılacak. Devam edilsin mi?','Klasördeki planı kullan')){SH.dir=null;SH.busy=false;return}
       SH.mode='view';await shLoad();shTimers();await shPoll()}
   }catch(e){SH.mode='local';SH.dir=null;shErr(e)}
   SH.busy=false;shUI();const dd=$('#shDlg');if(SH.mode!=='local'&&dd.open)dd.close()}
@@ -47,7 +47,7 @@ async function shResume(){if(!SH.dir)return;try{const p=await SH.dir.requestPerm
 async function shEdit(force){
   if(!SH.user.trim())return toast('Önce adını yaz');
   SH.busy=true;try{
-    if(force&&!confirm('Şu an düzenleyen kişinin kaydedilmemiş değişiklikleri kaybolabilir. Yine de devralınsın mı?')){SH.busy=false;return}
+    if(force&&!await askC('Şu an düzenleyen kişinin kaydedilmemiş değişiklikleri kaybolabilir. Yine de devralınsın mı?','Devral')){SH.busy=false;return}
     if(!await lockTake(!!force)){SH.busy=false;await shPoll();return toast('Şu an başka biri düzenliyor')}
     await shLoad();SH.mode='edit';shTimers();toast('Düzenleme sende')}
   catch(e){shErr(e)}SH.busy=false;shUI()}
@@ -91,7 +91,7 @@ dialog#shDlg::backdrop{background:rgba(0,0,0,.4)}#shDlg h3{margin:0 0 8px}#shDlg
 @media print{#shBar,#shBtn{display:none!important}}`;document.head.appendChild(st)})();
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-sh]');if(!t)return;const a=t.dataset.sh;
   if(a==='open')shDlg(true);else if(a==='close')$('#shDlg').close();else if(a==='connect')shConnect();else if(a==='resume')shResume();else if(a==='edit')shEdit(false);else if(a==='force')shEdit(true);
-  else if(a==='release')shRelease();else if(a==='disc'){if(confirm('Ortak dosya bağlantısı kesilsin mi?'))shDisc()}});
+  else if(a==='release')shRelease();else if(a==='disc'){askC('Ortak dosya bağlantısı kesilsin mi?','Bağlantıyı kes').then(v=>{if(v)shDisc()})}});
 document.addEventListener('input',e=>{if(e.target.id==='shName'){SH.user=e.target.value;try{localStorage.setItem('gp-user',SH.user)}catch(x){}}});
 function shDlg(open){const d=$('#shDlg');if(!d)return;if(open&&!d.open)d.showModal();shUI()}
 function shUI(){const b=$('#shBtn'),bar=$('#shBar'),d=$('#shDlg');if(!b)return;

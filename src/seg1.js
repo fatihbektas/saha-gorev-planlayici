@@ -16,6 +16,10 @@ const defPcol=()=>({'21':'mor','22':'turkuaz','41':'mavi','42':'yesil','43':'tur
 /* Dönem: günlere başlangıç-bitiş aralığından otomatik yerleşir, S.dayPer[gün] varsa elle düzenlenmiştir */
 function codesOf(d){if(S.dayPer&&S.dayPer[d])return S.dayPer[d];return uniq(S.periods.filter(p=>d>=p.s&&d<=p.e).map(p=>p.c)).sort()}
 const rowTint=d=>codesOf(d).find(c=>S.ptint&&S.ptint[c])||null;
+/* Sayfa içi onay kutusu (artifact önizlemesi tarayıcı confirm() penceresini engelliyor) */
+function askC(msg,ok){return new Promise(res=>{let d=document.getElementById('askDlg');if(!d){d=document.createElement('dialog');d.id='askDlg';d.style.cssText='border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:20px;max-width:440px;width:90vw';document.body.appendChild(d)}
+  d.innerHTML=`<p style="margin:0 0 14px;line-height:1.45">${esc(msg)}</p><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-v="0">Vazgeç</button><button class="btn primary" data-v="1">${esc(ok||'Devam et')}</button></div>`;
+  const fin=v=>{d.onclose=null;if(d.open)d.close();res(v)};d.onclick=e=>{const b=e.target.closest('[data-v]');if(b)fin(b.dataset.v==='1')};d.onclose=()=>fin(false);d.showModal()})}
 /* Konaklamalı görev: birden fazla gün/yerleşim hücresi c.g ile bağlanır, personel-araç-takım bağlı hücrelerde eşitlenir */
 function tripCells(){const m={};for(const[d,day]of Object.entries(S.asg||{}).sort())for(const[r,c]of Object.entries(day))if(c&&c.g)(m[c.g]=m[c.g]||[]).push({d,r,c});return m}
 const sigOf=c=>JSON.stringify([[...(c.s||[])].sort(),c.v||null,c.t||null]);

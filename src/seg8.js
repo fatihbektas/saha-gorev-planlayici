@@ -5,7 +5,7 @@ document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act,id=t.dat
   if(t.id==='mteam'){dlg.draft.t=t.value||null;return}
   if(t.id==='cNote'){dlg.draft.n=t.value;return}
   if(t.id==='qDay'||t.id==='qReg'){const d=t.id==='qDay'?t.value:dlg.draft.d,r=t.id==='qReg'?t.value:dlg.draft.r;dlg.draft={d,r,text:noteText(d,r)};renderModal();return}
-  if(a==='restore'){const f=t.files&&t.files[0];t.value='';if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result);if(!j||!Array.isArray(j.staff)||!j.asg||typeof j.asg!=='object')throw 0;if(!confirm('Mevcut tüm veri yedekteki veriyle değiştirilecek. Devam edilsin mi?'))return;S=j;sanitize();migrate();save();render();toast('Yedek geri yüklendi')}catch(x){toast('Bu dosya geçerli bir yedek değil')}};rd.readAsText(f);return}
+  if(a==='restore'){const f=t.files&&t.files[0];t.value='';if(!f)return;const rd=new FileReader();rd.onload=async()=>{try{const j=JSON.parse(rd.result);if(!j||!Array.isArray(j.staff)||!j.asg||typeof j.asg!=='object')throw 0;if(!await askC('Mevcut tüm veri yedekteki veriyle değiştirilecek. Devam edilsin mi?','Geri yükle'))return;S=j;sanitize();migrate();save();render();toast('Yedek geri yüklendi')}catch(x){toast('Bu dosya geçerli bir yedek değil')}};rd.readAsText(f);return}
   switch(a){
   case'srole':push();P(id).role=t.value;save();render();break;
   case'vplate':V(id).plate=t.value;save();break;
