@@ -412,38 +412,23 @@ function migrate(){
     if(S.v<3){S.pcol=S.pcol||defPcol();S.ptint=S.ptint||{'21':true,'22':true};S.vehicles.forEach(v=>{if(v.drvName===undefined){v.drvName='';v.drvTel=''}})}
     S.pool=newPool();delete S.def;S.dd={};seedDef();S.v=6}
   if(S.v<7){ /* örnek dönem aralıklarını temizle: dönemler Dönemler sayfasından girilir */
-    if(S.periods.length&&S.periods.every(p=>/^p\d$/.test(p.id)))S.periods=[];S.v=7;save()}}
+    if(S.periods.length&&S.periods.every(p=>/^p\d$/.test(p.id)))S.periods=[];S.v=7}
+  if(S.v<8){ /* Kasım ve Aralık 2026 örnek verisini temizle */
+    const inM=d=>d.startsWith('2026-11')||d.startsWith('2026-12');
+    for(const d of Object.keys(S.asg))if(inM(d))delete S.asg[d];
+    for(const d of Object.keys(S.notes))if(inM(d))delete S.notes[d];
+    for(const d of Object.keys(S.dayPer||{}))if(inM(d))delete S.dayPer[d];
+    for(const k of Object.keys(S.dd||{}))if(inM(k))delete S.dd[k];
+    S.trips={};S.v=8;save()}}
 
 function seed(){
   const st=[['abdullah','Abdullah','Anketör'],['erol','Erol','Kontrolör'],['fatma','Fatma','Anketör'],['hasan','Hasan','Kontrolör'],['hatice','Hatice','Anketör'],['gokhanb','Gökhan B.','Anketör'],['gokhant','Gökhan T.','Anketör'],['kamuran','Kamuran','Kontrolör'],['muzaffer','Muzaffer','Anketör'],['oben','Oben','Anketör'],['sefa','Sefa','Anketör'],['tayfun','Tayfun','Anketör'],['zeynep','Zeynep','Anketör']].map(([id,name,role])=>({id,name,role,active:true}));
   const vehicles=[{id:'a1',name:'Doblo 1',plate:'61 XX 101',cap:5,maint:false,drvName:'Mehmet Kaya',drvTel:'0500 000 00 01'},{id:'a2',name:'Doblo 2',plate:'61 XX 102',cap:5,maint:false,drvName:'Ali Demir',drvTel:'0500 000 00 02'},{id:'a3',name:'Egea',plate:'61 XX 103',cap:4,maint:false,drvName:'Hasan Çelik',drvTel:'0500 000 00 03'},{id:'a4',name:'Minibüs',plate:'61 XX 104',cap:8,maint:true,drvName:'Veli Arslan',drvTel:'0500 000 00 04'}];
   const mon=mondayOf(TODAY),a=n=>addDays(mon,n);
-  S={v:7,staff:st,vehicles,teams:[{id:'t1',name:'Takım 1'},{id:'t2',name:'Takım 2'},{id:'t3',name:'Takım 3'}],
+  S={v:8,staff:st,vehicles,teams:[{id:'t1',name:'Takım 1'},{id:'t2',name:'Takım 2'},{id:'t3',name:'Takım 3'}],
    periods:[],   pcol:defPcol(),ptint:{'21':true,'22':true},dayPer:{},pool:newPool(),dd:{},rules:{needCtrl:false},asg:{},notes:{}};
-  const start=addDays(mon,-42);
-  for(let i=0;i<47;i++){
-    const d=addDays(start,i);if(dow(d)>4||HOL[d])continue;
-    const r=rng(hash(d)),used=new Set();
-    if(r()<.3){const p=shuf(st,r)[0];cell(d,'izin',1).s.push(p.id);used.add(p.id)}
-    const regs=shuf(FIELD,r).slice(0,1+Math.floor(r()*3));
-    regs.forEach((R,k)=>{
-      const pl=shuf(st.filter(p=>!used.has(p.id)),r),ctrl=pl.find(isCtrl),ank=pl.filter(p=>!isCtrl(p));
-      const pick=[];if(ctrl)pick.push(ctrl);ank.slice(0,1+Math.floor(r()*2)).forEach(p=>pick.push(p));
-      const vs=vehicles.filter(v=>!v.maint),v=vs[Math.floor(r()*vs.length)];
-      const c=cell(d,R.id,1);c.s=pick.map(p=>p.id);c.v=v.id;c.t=S.teams[k%3].id;pick.forEach(p=>used.add(p.id))});
-    for(const m of ['akcaabat','ortahisar'])if(r()<.5){const pl=shuf(st.filter(p=>!used.has(p.id)&&!isCtrl(p)),r).slice(0,1+Math.floor(r()*2));cell(d,m,1).s=pl.map(p=>p.id);pl.forEach(p=>used.add(p.id))}
-  }
-  /* Örnek çakışmalar ve notlar: denetim motoru ve not bölümü ne yapıyor görülsün */
-  const w=a(2),g=cell(w,'giresun',1),z=cell(w,'rize',1);
-  [g,z].forEach(c=>{if(!c.s.includes('hasan'))c.s.push('hasan');c.v=c.v||'a1'});
-  const zi=cell(w,'izin',1);if(!zi.s.includes('zeynep'))zi.s.push('zeynep');
-  const hz=cell(w,'hopa',1);if(!hz.s.includes('zeynep'))hz.s.push('zeynep');
-  [[1,'Yağış bekleniyor, öğleden sonra dönüş'],[3,'Muhtar randevusu 10:30, önce ona git']].forEach(([n,t])=>{const day=a(n),R=FIELD.find(x=>{const c=cell(day,x.id);return c&&c.s.length});if(R)cell(day,R.id).n=t});
-  S.notes[a(0)]={text:'Bu hafta 21 ve 22 dönemi tabloları teslim edilecek, cuma öğleden önce ofiste olunsun.',tags:['önemli']};
-  S.notes[a(-6)]={text:'Rize dönüşünde yol çalışması vardı, dönüş yaklaşık 40 dakika gecikti.',tags:['yol']};
-  S.notes[a(-13)]={text:'Hopa ziyaretinde yer kapalıydı, ertesi hafta yeniden denenecek.',tags:['tekrar']};
-  S.notes[a(3)]={text:'Araç bakım randevusu 14:00. Minibüs servisten dönene kadar Doblo 2 kullanılacak.',tags:['araç','önemli']};
-  seedDef();save();
+  /* Örnek görev, not ve defter verisi yok: plan boş başlar */
+  save();
 }
 function cell(d,r,create){if(create){S.asg[d]=S.asg[d]||{};return S.asg[d][r]=S.asg[d][r]||{s:[],v:null}}return S.asg[d]&&S.asg[d][r]}
 const P=id=>S.staff.find(x=>x.id===id),V=id=>S.vehicles.find(x=>x.id===id);
