@@ -19,7 +19,7 @@ cut('function renderModal(){','function openCell(',rd('seg6.js'))
 cut('function openCell(','const closeM=',rd('seg6b.js'))
 cut('function act(a,t,e){','async function copy(',rd('seg7.js'))
 cut("document.addEventListener('change'","document.addEventListener('input'",rd('seg8.js'))
-rep('S=loadS();if(!S)seed();\nrender();',rd('seg9.js')+"""try{S=loadS();if(window.REALSEED&&!localStorage.getItem('gorev-realseed-1')){try{if(S)localStorage.setItem('gorev-planlayici-onceki',JSON.stringify(S))}catch(e){}localStorage.setItem('gorev-realseed-1','1');S=null}if(!S||!S.v||S.v<2)seed();else{sanitize();migrate()}render()}
+rep('S=loadS();if(!S)seed();\nrender();',rd('seg9.js')+"""try{S=loadS();if(window.REALSEED&&!localStorage.getItem('gorev-realseed-1')){try{if(S)localStorage.setItem('gorev-planlayici-onceki',JSON.stringify(S))}catch(e){}localStorage.setItem('gorev-realseed-1','1');S=null}if(!S||!S.v||S.v<2)seed();else{sanitize();migrate()}if(window.REALSEED&&!localStorage.getItem('gorev-realdef-1')){const R=JSON.parse(JSON.stringify(window.REALSEED));S.pool=R.pool;S.dd=R.dd;R.staff.forEach(x=>{if(!S.staff.some(y=>y.id===x.id))S.staff.push(x)});localStorage.setItem('gorev-realdef-1','1');save()}render()}
 catch(err){try{localStorage.removeItem(KEY)}catch(e){}
   try{seed();render();toast('Kayıtlı veri okunamadı, örnek veri yüklendi')}
   catch(e2){$('#app').innerHTML='<div class="card"><b>Sayfa yüklenemedi.</b><pre style="white-space:pre-wrap">'+esc(String((e2&&e2.stack)||e2))+'</pre></div>'}}""")

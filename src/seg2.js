@@ -19,8 +19,8 @@ function defIssues(key){const out=[];if(!hasDefKey(key))return out;
   const[ym,c]=key.split('|'),pre=`${fmtMonth(ym)} ${c}. dönem · `;
   for(const R of DEFREG){const miss=[];
     for(const n of poolSet(R.id)){const e=ddOf(key,R.id,n);
-      if(!e.a)miss.push(n);
-      else{const p=P(e.a);if(!p||!p.active)out.push({sev:'warn',msg:`${pre}${defCode(R.id,n)} defteri pasif ya da silinmiş bir personele yazılı.`})}}
+      if(!e.a){if(ym>=TODAY.slice(0,7))miss.push(n)}
+      else if(e.a!=='alo124'){const p=P(e.a);if((!p||!p.active)&&ym>=TODAY.slice(0,7))out.push({sev:'warn',msg:`${pre}${defCode(R.id,n)} defteri pasif ya da silinmiş bir personele yazılı.`})}}
     if(miss.length)out.push({sev:'warn',msg:`${pre}${R.n}: ${fmtNums(miss,R.id)} için anketör seçilmemiş.`})}
   return out}
 const planDefIssues=days=>uniq(days.flatMap(defKeysFor)).sort().flatMap(defIssues);

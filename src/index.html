@@ -469,7 +469,7 @@ const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul
 function shuf(a,r){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let showDef=false,dm=TODAY.slice(0,7),dc='21',dy=TODAY.slice(0,4),ddX=null;
 const fold={notes:true,den:true};
-const DEFREG=REG.filter(r=>r.g!=='izin');
+const DEFORD=['ortahisar','akcaabat','rize','altinordu','fatsa','unye','giresun','gumushane','hopa'];const DEFREG=REG.filter(r=>r.g!=='izin').sort((a,b)=>DEFORD.indexOf(a.id)-DEFORD.indexOf(b.id));
 const roleOf=p=>p.role||'Anketör';
 const isCtrl=p=>roleOf(p)==='Kontrolör';
 const uniq=a=>[...new Set(a)];
@@ -513,7 +513,7 @@ const defKeysFor=d=>codesOf(d).filter(c=>DEFCODES.includes(c)).map(c=>dkey(d.sli
 const poolSet=R=>new Set(parseNums((S.pool[R]||{}).t,R));
 const poolMax=R=>Math.max(0,...poolSet(R));
 const defPad=(R,n)=>String(n).padStart(Math.max(2,String(poolMax(R)).length),'0');
-const defCode=(R,n)=>`${(S.pool[R]||{p:''}).p}-${defPad(R,n)}`;
+const defCode=(R,n)=>{const pl=S.pool[R]||{p:''};return(pl.c&&pl.c[n])||`${pl.p}-${defPad(R,n)}`};
 function parseNums(t,R){
   const pf=(S.pool[R]||{}).p||'';let x=String(t||'');
   if(pf)x=x.replace(new RegExp(pf.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*-\\s*','gi'),'');
@@ -521,7 +521,7 @@ function parseNums(t,R){
   const set=new Set();
   x.split(/[,;\s]+/).filter(Boolean).forEach(tok=>{const m=tok.match(/^(\d+)-(\d+)$/);if(m){const a=+m[1],b=+m[2];if(b>=a&&b-a<=500)for(let i=a;i<=b;i++)set.add(i)}else if(/^\d+$/.test(tok))set.add(+tok)});
   return[...set].sort((a,b)=>a-b)}
-function fmtNums(a,R){const o=[];let i=0;while(i<a.length){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;o.push(j>i?`${defCode(R,a[i])}–${defPad(R,a[j])}`:defCode(R,a[i]));i=j+1}return o.join(', ')}
+function fmtNums(a,R){if((S.pool[R]||{}).c)return a.map(n=>defCode(R,n)).join(', ');const o=[];let i=0;while(i<a.length){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;o.push(j>i?`${defCode(R,a[i])}–${defPad(R,a[j])}`:defCode(R,a[i]));i=j+1}return o.join(', ')}
 /* Defter modeli: S.dd["2026-12|21"]["fatsa|3"]={a:anketörId}. Her defterin dönem başına bir anketörü olur. */
 const ddOf=(k,R,n)=>((S.dd||{})[k]||{})[R+'|'+n]||{};
 function defNums(k,id,r){return[...poolSet(r)].filter(n=>{const e=ddOf(k,r,n);return e.a===id})}
@@ -605,8 +605,8 @@ function defIssues(key){const out=[];if(!hasDefKey(key))return out;
   const[ym,c]=key.split('|'),pre=`${fmtMonth(ym)} ${c}. dönem · `;
   for(const R of DEFREG){const miss=[];
     for(const n of poolSet(R.id)){const e=ddOf(key,R.id,n);
-      if(!e.a)miss.push(n);
-      else{const p=P(e.a);if(!p||!p.active)out.push({sev:'warn',msg:`${pre}${defCode(R.id,n)} defteri pasif ya da silinmiş bir personele yazılı.`})}}
+      if(!e.a){if(ym>=TODAY.slice(0,7))miss.push(n)}
+      else if(e.a!=='alo124'){const p=P(e.a);if((!p||!p.active)&&ym>=TODAY.slice(0,7))out.push({sev:'warn',msg:`${pre}${defCode(R.id,n)} defteri pasif ya da silinmiş bir personele yazılı.`})}}
     if(miss.length)out.push({sev:'warn',msg:`${pre}${R.n}: ${fmtNums(miss,R.id)} için anketör seçilmemiş.`})}
   return out}
 const planDefIssues=days=>uniq(days.flatMap(defKeysFor)).sort().flatMap(defIssues);
@@ -749,7 +749,7 @@ function viewPeriods(){
 
 function viewDef(){
   const ank=S.staff.filter(p=>p.active&&!isCtrl(p)),months=Array.from({length:12},(_,i)=>`${dy}-${pad(i+1)}`),curM=TODAY.slice(0,7);
-  const opt=val=>`<option value="">—</option>`+ank.map(p=>`<option value="${p.id}" ${val===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
+  const opt=val=>{const ex=S.staff.filter(p=>!isCtrl(p)&&(p.active||p.id===val));return`<option value="">—</option><option value="alo124" ${val==='alo124'?'selected':''}>ALO124</option>`+ex.map(p=>`<option value="${p.id}" ${val===p.id?'selected':''}>${esc(p.name)}${p.active?'':' (pasif)'}</option>`).join('')};
   const head1=months.map(m=>`<th colspan="2" class="dd-month ${m===curM?'now':''}">${MONTHS[+m.slice(5)-1]}<span class="mtools"><button class="mini" data-act="defcopy" data-m="${m}" title="${fmtMonth(addMonth(m,-1))} atamalarını bu aya kopyala">↤ ay</button><button class="mini" data-act="defcopy2" data-m="${m}" title="Bu ayın 21. dönem atamalarını 22. döneme kopyala">21→22</button></span></th>`).join('');
   const head2=months.map(m=>DEFCODES.map(c=>`<th class="dd-per ${m===curM?'now':''}"><span class="cp" style="${cvars(c)}">${c}</span></th>`).join('')).join('');
   const rows=DEFREG.map(R=>{const nums=[...poolSet(R.id)];
@@ -763,7 +763,7 @@ function viewDef(){
   <div class="card ddwrap" style="overflow-x:auto;padding:0"><table class="dd2"><thead><tr><th rowspan="2" class="dd-reg s1">İlçe</th><th rowspan="2" class="dd-code s2">Defter kodu</th>${head1}</tr><tr>${head2}</tr></thead><tbody>${rows}</tbody></table></div>
   ${iss.length?`<div class="issues">${iss.map(i=>`<div class="issue ${i.sev}"><span class="bar"></span><p>${esc(i.msg)}</p></div>`).join('')}</div>`:(keys.some(hasDefKey)?'<div class="ok">Girilen tüm aylarda defterlerin anketörü seçili.</div>':'<p class="muted">Bu yıl için defter ataması yapılmamış.</p>')}
   <div class="card" style="margin-top:14px;overflow-x:auto"><h3>Kişi başına defter · ${dy}</h3><p class="muted small" style="margin:2px 0 8px">Aylık toplam (21 ve 22. dönem birlikte). Üzerine gelince dönem ayrımı görünür.</p><table class="t"><thead><tr><th>Anketör</th>${MONTHS.map(x=>`<th class="num">${x.slice(0,3)}</th>`).join('')}<th class="num">Yıl</th></tr></thead><tbody>${dist}</tbody></table></div>
-  <div class="card" style="margin-top:14px"><h3>İlçe defter havuzu</h3><p class="muted small" style="margin:2px 0 10px">Her ilçenin kod öneki ve defter numaraları, ilçe başına ortalama 4 defter. Numaraları aralık ya da liste olarak yaz: <b>1-4</b> ya da <b>1-3, 7</b>. Önek ORD-FAT ve numara 3 ise defter kodu ORD-FAT-03 olur. Önekler ve numaralar örnektir, gerçek kodlarını verdiğinde buraya işlenir.</p><div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(330px,1fr))">${DEFREG.map(R=>{const pl=S.pool[R.id]||{p:'',t:''};return`<div class="row"><b style="min-width:92px">${R.n}</b><input type="text" size="9" data-act="pool" data-r="${R.id}" data-k="p" value="${esc(pl.p)}" aria-label="${R.n} defter öneki"><input type="text" size="12" data-act="pool" data-r="${R.id}" data-k="t" value="${esc(pl.t)}" aria-label="${R.n} defter numaraları"></div>`}).join('')}</div></div>`}
+  <div class="card" style="margin-top:14px"><h3>İlçe defter havuzu</h3><p class="muted small" style="margin:2px 0 10px">Her ilçenin kod öneki ve defter numaraları, ilçe başına ortalama 4 defter. Numaraları aralık ya da liste olarak yaz: <b>1-4</b> ya da <b>1-3, 7</b>. Önek ORD-FAT ve numara 3 ise defter kodu ORD-FAT-03 olur. Gerçek defter kodları yüklüdür; yeni numara eklersen kod önek-numara şeklinde görünür.</p><div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(330px,1fr))">${DEFREG.map(R=>{const pl=S.pool[R.id]||{p:'',t:''};return`<div class="row"><b style="min-width:92px">${R.n}</b><input type="text" size="9" data-act="pool" data-r="${R.id}" data-k="p" value="${esc(pl.p)}" aria-label="${R.n} defter öneki"><input type="text" size="12" data-act="pool" data-r="${R.id}" data-k="t" value="${esc(pl.t)}" aria-label="${R.n} defter numaraları"></div>`}).join('')}</div></div>`}
 
 function periodReport(st){
   const m={};for(const d of st.days){for(const c of codesOf(d)){const x=m[c]=m[c]||{days:0,cells:0,pd:0};x.days++;for(const R of FIELD){const cl=cell(d,R.id);if(cl&&cl.s.length){x.cells++;x.pd+=cl.s.length}}}}
@@ -1270,7 +1270,7 @@ async function shInit(){shUI();if(!shSup()||!window.indexedDB)return;
     const p=await dir.queryPermission({mode:'readwrite'});
     if(p==='granted')await shEnter();else{SH.mode='pending';shUI()}}catch(e){SH.dir=null}}
 setTimeout(shInit,0);
-try{S=loadS();if(window.REALSEED&&!localStorage.getItem('gorev-realseed-1')){try{if(S)localStorage.setItem('gorev-planlayici-onceki',JSON.stringify(S))}catch(e){}localStorage.setItem('gorev-realseed-1','1');S=null}if(!S||!S.v||S.v<2)seed();else{sanitize();migrate()}render()}
+try{S=loadS();if(window.REALSEED&&!localStorage.getItem('gorev-realseed-1')){try{if(S)localStorage.setItem('gorev-planlayici-onceki',JSON.stringify(S))}catch(e){}localStorage.setItem('gorev-realseed-1','1');S=null}if(!S||!S.v||S.v<2)seed();else{sanitize();migrate()}if(window.REALSEED&&!localStorage.getItem('gorev-realdef-1')){const R=JSON.parse(JSON.stringify(window.REALSEED));S.pool=R.pool;S.dd=R.dd;R.staff.forEach(x=>{if(!S.staff.some(y=>y.id===x.id))S.staff.push(x)});localStorage.setItem('gorev-realdef-1','1');save()}render()}
 catch(err){try{localStorage.removeItem(KEY)}catch(e){}
   try{seed();render();toast('Kayıtlı veri okunamadı, örnek veri yüklendi')}
   catch(e2){$('#app').innerHTML='<div class="card"><b>Sayfa yüklenemedi.</b><pre style="white-space:pre-wrap">'+esc(String((e2&&e2.stack)||e2))+'</pre></div>'}}

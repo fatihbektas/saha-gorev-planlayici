@@ -1,6 +1,6 @@
 let showDef=false,dm=TODAY.slice(0,7),dc='21',dy=TODAY.slice(0,4),ddX=null;
 const fold={notes:true,den:true};
-const DEFREG=REG.filter(r=>r.g!=='izin');
+const DEFORD=['ortahisar','akcaabat','rize','altinordu','fatsa','unye','giresun','gumushane','hopa'];const DEFREG=REG.filter(r=>r.g!=='izin').sort((a,b)=>DEFORD.indexOf(a.id)-DEFORD.indexOf(b.id));
 const roleOf=p=>p.role||'Anketör';
 const isCtrl=p=>roleOf(p)==='Kontrolör';
 const uniq=a=>[...new Set(a)];
@@ -44,7 +44,7 @@ const defKeysFor=d=>codesOf(d).filter(c=>DEFCODES.includes(c)).map(c=>dkey(d.sli
 const poolSet=R=>new Set(parseNums((S.pool[R]||{}).t,R));
 const poolMax=R=>Math.max(0,...poolSet(R));
 const defPad=(R,n)=>String(n).padStart(Math.max(2,String(poolMax(R)).length),'0');
-const defCode=(R,n)=>`${(S.pool[R]||{p:''}).p}-${defPad(R,n)}`;
+const defCode=(R,n)=>{const pl=S.pool[R]||{p:''};return(pl.c&&pl.c[n])||`${pl.p}-${defPad(R,n)}`};
 function parseNums(t,R){
   const pf=(S.pool[R]||{}).p||'';let x=String(t||'');
   if(pf)x=x.replace(new RegExp(pf.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*-\\s*','gi'),'');
@@ -52,7 +52,7 @@ function parseNums(t,R){
   const set=new Set();
   x.split(/[,;\s]+/).filter(Boolean).forEach(tok=>{const m=tok.match(/^(\d+)-(\d+)$/);if(m){const a=+m[1],b=+m[2];if(b>=a&&b-a<=500)for(let i=a;i<=b;i++)set.add(i)}else if(/^\d+$/.test(tok))set.add(+tok)});
   return[...set].sort((a,b)=>a-b)}
-function fmtNums(a,R){const o=[];let i=0;while(i<a.length){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;o.push(j>i?`${defCode(R,a[i])}–${defPad(R,a[j])}`:defCode(R,a[i]));i=j+1}return o.join(', ')}
+function fmtNums(a,R){if((S.pool[R]||{}).c)return a.map(n=>defCode(R,n)).join(', ');const o=[];let i=0;while(i<a.length){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;o.push(j>i?`${defCode(R,a[i])}–${defPad(R,a[j])}`:defCode(R,a[i]));i=j+1}return o.join(', ')}
 /* Defter modeli: S.dd["2026-12|21"]["fatsa|3"]={a:anketörId}. Her defterin dönem başına bir anketörü olur. */
 const ddOf=(k,R,n)=>((S.dd||{})[k]||{})[R+'|'+n]||{};
 function defNums(k,id,r){return[...poolSet(r)].filter(n=>{const e=ddOf(k,r,n);return e.a===id})}
