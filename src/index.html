@@ -1270,7 +1270,7 @@ async function shInit(){shUI();if(!shSup()||!window.indexedDB)return;
     const p=await dir.queryPermission({mode:'readwrite'});
     if(p==='granted')await shEnter();else{SH.mode='pending';shUI()}}catch(e){SH.dir=null}}
 setTimeout(shInit,0);
-try{S=loadS();if(!S||!S.v||S.v<2)seed();else{sanitize();migrate()}render()}
+try{S=loadS();if(window.REALSEED&&!localStorage.getItem('gorev-realseed-1')){try{if(S)localStorage.setItem('gorev-planlayici-onceki',JSON.stringify(S))}catch(e){}localStorage.setItem('gorev-realseed-1','1');S=null}if(!S||!S.v||S.v<2)seed();else{sanitize();migrate()}render()}
 catch(err){try{localStorage.removeItem(KEY)}catch(e){}
   try{seed();render();toast('Kayıtlı veri okunamadı, örnek veri yüklendi')}
   catch(e2){$('#app').innerHTML='<div class="card"><b>Sayfa yüklenemedi.</b><pre style="white-space:pre-wrap">'+esc(String((e2&&e2.stack)||e2))+'</pre></div>'}}
