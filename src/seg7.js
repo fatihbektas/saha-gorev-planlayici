@@ -11,7 +11,6 @@ function act(a,t,e){
   case'qnote':e.preventDefault();openQNote();break;
   case'autoplan':autoPlan(cur);break;
   case'copyweek':copyWeek();break;
-  case'defcopy':{const m=t.dataset.m,pm=addMonth(m,-1);if(!DEFCODES.some(c=>hasDefKey(dkey(pm,c))))return toast(fmtMonth(pm)+' için kopyalanacak defter yok');push();DEFCODES.forEach(c=>{const f=dkey(pm,c);S.dd[dkey(m,c)]=hasDefKey(f)?JSON.parse(JSON.stringify(S.dd[f])):{}});save();{const y=scrollY;render();scrollTo(0,y)}toast(fmtMonth(pm)+' atamaları '+fmtMonth(m)+' ayına kopyalandı');break}
   case'defcopy2':{const m=t.dataset.m,f=dkey(m,'21');if(!hasDefKey(f))return toast('21. dönemde kopyalanacak defter yok');push();S.dd[dkey(m,'22')]=JSON.parse(JSON.stringify(S.dd[f]));save();{const y=scrollY;render();scrollTo(0,y)}toast(fmtMonth(m)+' 21. dönem 22. döneme kopyalandı');break}
   case'dprev':dy=String(+dy-1);ddX=null;render();break;case'dnext':dy=String(+dy+1);ddX=null;render();break;case'dtoday':dy=TODAY.slice(0,4);ddX=null;render();break;
   case'fix':{const all=[0,1,2,3,4].flatMap(n=>analyze(addDays(cur,n)).out),x=all[+t.dataset.k];if(x&&x.fix)applyFix(x.fix,x.d);break}
