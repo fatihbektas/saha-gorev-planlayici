@@ -421,6 +421,15 @@ details.fold>:last-child{margin-bottom:18px}
 .top{flex-wrap:nowrap}.tabs{flex:1 1 auto;min-width:0}.tools{flex:none;margin-left:0}
 @media (max-width:1180px){.top{flex-wrap:wrap}.tabs{flex:1 1 100%;order:3}}
 
+
+.rpal{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;margin:0 0 12px}
+.rpal .lbl{font:800 12px var(--fb);color:var(--muted);margin-right:6px}
+.rchip{cursor:grab;user-select:none;padding:7px 14px;border-radius:999px;font:800 13px var(--fb);color:var(--field);background:var(--field-soft);border:1.5px solid color-mix(in srgb,var(--field) 35%,transparent);transition:transform .12s,box-shadow .12s}
+.rchip:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(37,99,235,.2)}
+.rchip:active{cursor:grabbing}
+.md.over{outline:3px dashed var(--field);outline-offset:-3px;background:var(--field-soft)!important}
+.mt.need{background:transparent!important;color:var(--field)!important;border:1.5px dashed var(--field)}
+td.c .need{display:inline-block;margin:2px 0 3px;padding:2px 8px;border-radius:999px;font:800 11px var(--fb);color:var(--field);background:var(--field-soft);border:1.5px dashed color-mix(in srgb,var(--field) 55%,transparent)}
 </style>
 
 <script>
@@ -456,7 +465,7 @@ const GCOL={saha:'var(--field)',merkez:'var(--center)',izin:'var(--leave)'};
 /* ---------- Durum ve kalıcılık ---------- */
 let S=null,hist=[],redo=[],tab='plan',cur=mondayOf(TODAY),mcur=TODAY.slice(0,8)+'01',dlg=null,per='month',rptPerson='',noteQ='',noteTag='',pal=null,theme='';
 const KEY='gorev-planlayici-v1';
-function save(){if(typeof SH!=='undefined'&&SH.mode==='view')return;try{syncTrips()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof shSaved==='function')shSaved()}
+function save(){if(typeof SH!=='undefined'&&SH.mode==='view')return;try{cleanNeeds()}catch(e){}try{syncTrips()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof shSaved==='function')shSaved()}
 function loadS(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.staff&&j.asg)return j}catch(e){}return null}
 function push(){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();redo=[]}
 function undo(){if(!hist.length)return toast('Geri alınacak işlem yok');redo.push(JSON.stringify(S));S=JSON.parse(hist.pop());save();render();toast('Geri alındı')}
@@ -686,7 +695,7 @@ function viewPlan(){
   const head=`<thead><tr class="g1"><th class="g-gen">Genel</th><th colspan="7" class="g-saha">Dış saha görevleri</th><th colspan="2" class="g-merkez">Merkez ve yerel</th><th class="g-gen">İş yerinde</th><th class="g-izin">İzin</th></tr>
   <tr class="g2"><th>Gün · Dönem</th>${FIELD.map(r=>`<th class="t-saha">${r.n}</th>`).join('')}<th class="t-merkez">Akçaabat</th><th class="t-merkez">Ortahisar</th><th>Çalışan listesi</th><th class="t-izin">İzinli</th></tr></thead>`;
   const tm=tripCells(),cellHtml=(d,r)=>{const c=cell(d,r.id)||{s:[],v:null,t:null,n:''},tg=c.g&&tm[c.g]&&tm[c.g].length>1?tm[c.g]:null,ti=tg?tg.findIndex(x=>x.d===d&&x.r===r.id):-1,tl=tg?(ti>0?'← '+rn(tg[ti-1].r):'')+(ti>0&&ti<tg.length-1?' ':'')+(ti<tg.length-1?(ti===0?'Konaklamalı → ':'→ ')+rn(tg[ti+1].r):''):'',hol=HOL[d],b=flags.has(d+'|'+r.id),vb=flags.has(d+'|'+r.id+'|v'),wc=flags.has(d+'|'+r.id+'|w'),lab=vehLabel(c);
-    return`<td class="c ${r.g!=='izin'?'tn':''} ${b?'bad':''} ${wc?'warnc':''} ${hol?'off':''} ${tg?'trip':''}" ${tg?`data-g="${c.g}" style="--th:${hash(c.g)%360}" title="Konaklamalı görev: ${tg.map(x=>fmtL(x.d)+' '+rn(x.r)).join(' → ')}"`:''} data-act="cell" data-d="${d}" data-r="${r.id}" data-drop="1">${tg?`<span class="tripl">${esc(tl)}</span>`:''}<div class="stack">${c.s.map(id=>P(id)).filter(Boolean).map(p=>planChip(p,d,r.id,cur)).join('')}</div>${lab?`<span class="veh ${vb?'vbad':''}" title="${esc(vehTip(c))}">${lab}</span>`:''}${c.n?'<span class="ndot" title="Bu hücrenin notu aşağıdaki Günlük notlar bölümünde"></span>':''}<span class="plus">+</span></td>`};
+    return`<td class="c ${r.g!=='izin'?'tn':''} ${b?'bad':''} ${wc?'warnc':''} ${hol?'off':''} ${tg?'trip':''}" ${tg?`data-g="${c.g}" style="--th:${hash(c.g)%360}" title="Konaklamalı görev: ${tg.map(x=>fmtL(x.d)+' '+rn(x.r)).join(' → ')}"`:''} data-act="cell" data-d="${d}" data-r="${r.id}" data-drop="1">${tg?`<span class="tripl">${esc(tl)}</span>`:''}${c.q?`<span class="need" title="Aylık takvimde bu güne yazılan kişi sayısı. Kişiler eklenince otomatik silinir.">${c.s.length?`${c.q-c.s.length} kişi eksik`:`${c.q} kişi`}</span>`:''}<div class="stack">${c.s.map(id=>P(id)).filter(Boolean).map(p=>planChip(p,d,r.id,cur)).join('')}</div>${lab?`<span class="veh ${vb?'vbad':''}" title="${esc(vehTip(c))}">${lab}</span>`:''}${c.n?'<span class="ndot" title="Bu hücrenin notu aşağıdaki Günlük notlar bölümünde"></span>':''}<span class="plus">+</span></td>`};
   const body=days.map(d=>{const am=assignedMap(d),free=S.staff.filter(p=>p.active&&!am[p.id]),rt=rowTint(d);
     return`<tr class="${rt?'p-tint':''}" ${rt?`style="${cvars(rt)}"`:''}><td class="tn"><button class="daycell ${d===TODAY?'today':''}" data-act="daynote" data-d="${d}" title="Dönem ve gün notunu düzenle"><span class="dw">${DS[dow(d)]}${d===TODAY?'<span class="today-dot" title="Bugün"></span>':''}</span><span class="dn num">${parse(d).getUTCDate()}</span><span>${codePills(d)}</span>${HOL[d]?`<span class="tag" style="color:var(--bad)">${HOL[d]}</span>`:''}</button></td>${REG.filter(r=>r.id!=='izin').map(r=>cellHtml(d,r)).join('')}<td class="office"><div class="stack">${free.map(p=>`<span class="chip offc" title="${roleOf(p)}">${esc(p.name)}</span>`).join('')||'<span class="muted small">Herkes görevde</span>'}</div></td>${cellHtml(d,REG[9])}</tr>`}).join('');
   const tray=S.staff.filter(p=>p.active).sort((a,b)=>isCtrl(b)-isCtrl(a)).map(p=>`<span class="chip ${isCtrl(p)?'ctrl':''}" style="--h:${hue(p.id)}" draggable="true" data-sid="${p.id}" title="${roleOf(p)} · son 28 gün saha: ${load(p.id,TODAY>=cur?TODAY:cur)} gün. Sürükleyip bir hücreye bırak.">${esc(p.name)}${isCtrl(p)?'<small>K</small>':''}</span>`).join('');
@@ -709,11 +718,12 @@ function viewMonth(){
   const first=mcur,y=+first.slice(0,4),m=+first.slice(5,7),start=mondayOf(first),nextM=m===12?`${y+1}-01-01`:`${y}-${pad(m+1)}-01`,last=addDays(nextM,-1),end=addDays(mondayOf(last),6);
   const cells=[];for(let d=start;d<=end;d=addDays(d,1)){
     const inM=d.slice(0,7)===first.slice(0,7),day=S.asg[d]||{},tags=[];let out=0;
-    for(const r of REG){const c=day[r.id];if(c&&c.s.length){if(r.g==='saha')out+=c.s.length;tags.push(`<span class="mt ${r.g}">${esc(r.n.split(' ')[0].slice(0,9))} ${c.s.length}</span>`)}}
+    for(const r of REG){const c=day[r.id];if(c&&(c.s.length||c.q)){if(r.g==='saha')out+=c.s.length;tags.push(`<span class="mt ${r.g} ${c.q?'need':''}" ${c.q?`title="${esc(r.n)}: ${c.q} kişilik görev, ${c.s.length} kişi yazıldı"`:''}>${esc(r.n.split(' ')[0].slice(0,9))} ${c.q?c.s.length+'/'+c.q:c.s.length}</span>`)}}
     const sh=Math.min(55,out*7);
-    cells.push(`<button class="md ${inM?'':'out'} ${dow(d)>4?'we':''} ${d===TODAY?'today':''} ${dow(d)<5&&rowTint(d)?'kt':''}" data-act="goweek" data-d="${d}" style="${dow(d)<5&&rowTint(d)?cvars(rowTint(d))+';':''}${out?`background:color-mix(in srgb,var(--field) ${sh}%,var(--panel))`:''}"><span class="n"><span>${parse(d).getUTCDate()}</span>${S.notes[d]&&S.notes[d].text?'<span title="Not var" style="color:var(--leave)">●</span>':''}</span>${HOL[d]?`<span class="hol">${HOL[d]}</span>`:''}${dow(d)<5?`<span class="cps">${codePills(d)}</span>`:''}${tags.slice(0,3).join('')}${tags.length>3?`<span class="small muted">+${tags.length-3}</span>`:''}</button>`)}
+    cells.push(`<button data-drop-day="1" class="md ${inM?'':'out'} ${dow(d)>4?'we':''} ${d===TODAY?'today':''} ${dow(d)<5&&rowTint(d)?'kt':''}" data-act="goweek" data-d="${d}" style="${dow(d)<5&&rowTint(d)?cvars(rowTint(d))+';':''}${out?`background:color-mix(in srgb,var(--field) ${sh}%,var(--panel))`:''}"><span class="n"><span>${parse(d).getUTCDate()}</span>${S.notes[d]&&S.notes[d].text?'<span title="Not var" style="color:var(--leave)">●</span>':''}</span>${HOL[d]?`<span class="hol">${HOL[d]}</span>`:''}${dow(d)<5?`<span class="cps">${codePills(d)}</span>`:''}${tags.slice(0,3).join('')}${tags.length>3?`<span class="small muted">+${tags.length-3}</span>`:''}</button>`)}
   return`<div class="sec"><h2>${MONTHS[m-1]} ${y}</h2><div class="row"><button class="btn" data-act="mprev">‹ Önceki</button><button class="btn" data-act="mtoday">Bu ay</button><button class="btn" data-act="mnext">Sonraki ›</button></div><span class="sp"></span>
-  <div class="legend"><span><i style="background:var(--field)"></i>Saha</span><span><i style="background:var(--center)"></i>Merkez</span><span><i style="background:var(--leave)"></i>İzin</span><span>Zemin ne kadar koyuysa sahadaki kişi o kadar çok</span></div></div>
+  <div class="legend"><span><i style="background:var(--field)"></i>Saha</span><span><i style="background:var(--center)"></i>Merkez</span><span><i style="background:var(--leave)"></i>İzin</span><span><i style="background:transparent;border:1.5px dashed var(--field)"></i>Kişi bekleyen görev (yazılan/gereken)</span><span>Zemin ne kadar koyuysa sahadaki kişi o kadar çok</span></div></div>
+  <div class="card rpal"><span class="lbl">Yerleşim yerleri · bir güne sürükleyip bırak, kaç kişilik olacağı sorulur</span>${FIELD.map(r=>`<span class="rchip" draggable="true" data-rid="${r.id}" title="Sürükleyip bir güne bırak">${esc(r.n)}</span>`).join('')}</div>
   <div class="mgrid">${DS.map(x=>`<div class="mh">${x}</div>`).join('')}${cells.join('')}</div>`}
 
 function viewStaff(){
@@ -1020,7 +1030,9 @@ function palItems(){const q=pal.q.toLocaleLowerCase('tr');return palAll().filter
 function toggleTheme(){const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;theme=dark?'light':'dark';document.documentElement.dataset.theme=theme;try{localStorage.setItem('gp-theme',theme)}catch(e){}}
 
 /* ---------- Olaylar ---------- */
-function tidy(d,r){const c=cell(d,r);if(c&&!c.s.length&&!c.v&&!c.n&&!c.t)delete S.asg[d][r]}
+function tidy(d,r){const c=cell(d,r);if(c&&!c.s.length&&!c.v&&!c.n&&!c.t&&!c.q)delete S.asg[d][r]}
+/* Aylık takvimden gelen "kaç kişilik" bilgisi (c.q): kişi sayısı tamamlanınca otomatik silinir */
+function cleanNeeds(){for(const day of Object.values(S.asg||{}))for(const c of Object.values(day))if(c&&c.q&&(!(c.q>0)||c.s.length>=c.q))delete c.q}
 function act(a,t,e){
   const d=t.dataset.d,r=t.dataset.r,id=t.dataset.id;
   switch(a){
@@ -1076,7 +1088,7 @@ function act(a,t,e){
   case'tripun':{const c=cell(dlg.d,dlg.r);push();if(c)delete c.g;save();closeM();render();toast('Konaklamalı bağlantı kaldırıldı');break}
   case'mclear':dlg.draft={s:[],v:null,t:null,n:''};renderModal();break;
   case'msave':{push();const{d,r,draft}=dlg,n=($('#cNote')||{value:draft.n}).value.trim();
-    if(draft.s.length||draft.v||draft.t||n){const c=cell(d,r,1);c.s=draft.s;c.v=draft.v||null;c.t=draft.t||null;c.n=n}else if(cell(d,r)){delete S.asg[d][r]}
+    if(draft.s.length||draft.v||draft.t||n){const c=cell(d,r,1);c.s=draft.s;c.v=draft.v||null;c.t=draft.t||null;c.n=n}else if(cell(d,r)){const o=cell(d,r);if(o.q){o.s=[];o.v=null;o.t=null;o.n=''}else delete S.asg[d][r]}
     save();closeM();render();break}
   case'qsave':{const{d,r}=dlg.draft,text=$('#qText').value.trim();push();
     if(r==='gun'){if(text)S.notes[d]={text,tags:(S.notes[d]||{}).tags||[]};else delete S.notes[d]}
@@ -1149,6 +1161,28 @@ document.addEventListener('drop',e=>{const td=e.target.closest&&e.target.closest
   const d=td.dataset.d,r=td.dataset.r;push();
   if(p.from){const[fd,fr]=p.from.split('|'),fc=cell(fd,fr);if(fd===d&&fr===r)return;if(fc)fc.s=fc.s.filter(x=>x!==p.id)}
   const c=cell(d,r,1);if(!c.s.includes(p.id))c.s.push(p.id);save();render();toast(`${P(p.id).name} → ${rn(r)}`)});
+
+
+/* ---------- Aylık takvim: yerleşim yerini güne sürükle, kişi sayısını sor ---------- */
+let dragReg=null;
+function askN(title,sub,def,exist){return new Promise(res=>{let d=document.getElementById('needDlg');if(!d){d=document.createElement('dialog');d.id='needDlg';d.style.cssText='border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:22px;max-width:400px;width:90vw';document.body.appendChild(d)}
+  d.innerHTML=`<h3 style="margin:0 0 4px">${esc(title)}</h3><p class="muted small" style="margin:0 0 14px;line-height:1.4">${esc(sub)}</p><label class="small" for="needN"><b>Kaç kişilik görev?</b></label><input type="number" id="needN" min="1" max="30" value="${def}" style="width:100%;margin:6px 0 16px;font-size:20px;font-weight:800"><div class="row" style="gap:8px">${exist?'<button class="btn danger" data-v="rm">Kaldır</button>':''}<span class="sp"></span><button class="btn" data-v="x">Vazgeç</button><button class="btn primary" data-v="ok">Kaydet</button></div>`;
+  const fin=v=>{d.onclose=null;if(d.open)d.close();res(v)};
+  d.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;if(b.dataset.v==='ok'){const i=d.querySelector('#needN'),n=Math.round(+i.value);if(!(n>=1&&n<=30)){i.focus();return}fin(n)}else fin(b.dataset.v==='rm'?0:null)};
+  d.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();d.querySelector('[data-v="ok"]').click()}};
+  d.onclose=()=>fin(null);d.showModal();const i=d.querySelector('#needN');i.focus();i.select()})}
+document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.rchip[draggable]');if(!c)return;dragReg=c.dataset.rid;e.dataTransfer.setData('text/plain','REG:'+dragReg);e.dataTransfer.effectAllowed='copy'});
+document.addEventListener('dragend',()=>{dragReg=null;document.querySelectorAll('.md.over').forEach(x=>x.classList.remove('over'))});
+document.addEventListener('dragover',e=>{if(!dragReg)return;const b=e.target.closest&&e.target.closest('.md');if(!b)return;e.preventDefault();document.querySelectorAll('.md.over').forEach(x=>x!==b&&x.classList.remove('over'));b.classList.add('over')});
+document.addEventListener('dragleave',e=>{const b=e.target.closest&&e.target.closest('.md');if(b&&!b.contains(e.relatedTarget))b.classList.remove('over')});
+document.addEventListener('drop',async e=>{if(!dragReg)return;const b=e.target.closest&&e.target.closest('.md');if(!b)return;e.preventDefault();b.classList.remove('over');
+  const r=dragReg;dragReg=null;const d=b.dataset.d;if(dow(d)>4)return toast('Hafta sonu günlerine görev yazılmaz');
+  const c=cell(d,r),have=c?c.s.length:0,exist=!!(c&&c.q);
+  const n=await askN(`${rn(r)} · ${fmtL(d)}`,have?`Hücrede şu an ${have} kişi yazılı.`:'Bu sayı haftalık planda ilgili güne yazılır. Kişileri doldurdukça otomatik silinir.',exist?c.q:Math.max(2,have+1),exist);
+  if(n===null)return;
+  if(n>0&&n<=have)return toast(`Bu hücrede zaten ${have} kişi var`);
+  push();if(n===0){if(c){delete c.q;tidy(d,r)}}else cell(d,r,1).q=n;
+  save();render();toast(n?`${rn(r)} · ${fmtL(d)}: ${n} kişilik görev`:'Kişi sayısı kaldırıldı')});
 
 /* ---------- Başlangıç ---------- */
 try{const th=localStorage.getItem('gp-theme');if(th)document.documentElement.dataset.theme=th}catch(e){}
