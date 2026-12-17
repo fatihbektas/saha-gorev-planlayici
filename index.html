@@ -11,7 +11,7 @@
   --bg:#f3f5f9;--panel:#ffffff;--ink:#0f172a;--muted:#5b6b82;--line:#e1e7ef;--soft:#eef2f8;
   --field:#2563eb;--field-soft:#eaf1ff;--center:#0d9488;--center-soft:#e6f7f5;--leave:#c2710c;--leave-soft:#fff4df;
   --bad:#d92d2d;--bad-soft:#fdeaea;--warn:#a85f00;--good:#15803d;--nav:#16213a;--navink:#e8eefc;
-  --chip-bg-l:90%;--chip-fg-l:24%;--pt-l:96%;--pt2-l:90%;--ps-l:40%;
+  --chip-bg-l:90%;--dls:-1;--chip-fg-l:24%;--pt-l:96%;--pt2-l:90%;--ps-l:40%;
   --fd:'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;--fb:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;
   color-scheme:light;
 }
@@ -19,12 +19,12 @@
   --bg:#0a101c;--panel:#111a2c;--ink:#e6edf8;--muted:#92a3bd;--line:#223049;--soft:#172338;
   --field:#6b9bff;--field-soft:#15234a;--center:#2dd4bf;--center-soft:#0e2b2e;--leave:#f5a524;--leave-soft:#32250e;
   --bad:#f87171;--bad-soft:#3a1618;--warn:#f0b04a;--good:#4ade80;--nav:#070b14;--navink:#dbe5fa;
-  --chip-bg-l:27%;--chip-fg-l:90%;--pt-l:16%;--pt2-l:25%;--ps-l:68%;color-scheme:dark;}}
+  --chip-bg-l:27%;--dls:1;--chip-fg-l:90%;--pt-l:16%;--pt2-l:25%;--ps-l:68%;color-scheme:dark;}}
 :root[data-theme="dark"]{
   --bg:#0a101c;--panel:#111a2c;--ink:#e6edf8;--muted:#92a3bd;--line:#223049;--soft:#172338;
   --field:#6b9bff;--field-soft:#15234a;--center:#2dd4bf;--center-soft:#0e2b2e;--leave:#f5a524;--leave-soft:#32250e;
   --bad:#f87171;--bad-soft:#3a1618;--warn:#f0b04a;--good:#4ade80;--nav:#070b14;--navink:#dbe5fa;
-  --chip-bg-l:27%;--chip-fg-l:90%;--pt-l:16%;--pt2-l:25%;--ps-l:68%;color-scheme:dark;}
+  --chip-bg-l:27%;--dls:1;--chip-fg-l:90%;--pt-l:16%;--pt2-l:25%;--ps-l:68%;color-scheme:dark;}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:500 14px/1.45 var(--fb);-webkit-font-smoothing:antialiased}
@@ -87,7 +87,7 @@ main{padding:16px;max-width:1700px;margin:0 auto}
 .btn.danger{color:var(--bad)}
 .btn.sm{padding:4px 9px;font-size:12px}
 .chip{--h:210;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;cursor:grab;
-  background:hsl(var(--h) 75% var(--chip-bg-l));color:hsl(var(--h) 55% var(--chip-fg-l));user-select:none}
+  background:hsl(var(--h) 75% calc(var(--chip-bg-l) + var(--dl,0)*var(--dls,-1)*1%));color:hsl(var(--h) 55% var(--chip-fg-l));user-select:none}
 .chip small{opacity:.7;font-weight:600}
 .chip i{font-style:normal;cursor:pointer;opacity:.55;padding:0 2px;border-radius:4px}
 .chip i:hover{opacity:1;background:#00000018}
@@ -264,7 +264,7 @@ input.def.warn{border-color:var(--leave);background:var(--leave-soft)}
 @media print{
   :root,:root[data-theme="dark"]{--bg:#f3f5f9;--panel:#ffffff;--ink:#0f172a;--muted:#5b6b82;--line:#e1e7ef;--soft:#eef2f8;
     --field:#2563eb;--field-soft:#eaf1ff;--center:#0d9488;--center-soft:#e6f7f5;--leave:#c2710c;--leave-soft:#fff4df;
-    --bad:#d92d2d;--bad-soft:#fdeaea;--warn:#a85f00;--good:#15803d;--chip-bg-l:90%;--chip-fg-l:24%;--pt-l:96%;--pt2-l:90%;--ps-l:40%;color-scheme:light}
+    --bad:#d92d2d;--bad-soft:#fdeaea;--warn:#a85f00;--good:#15803d;--chip-bg-l:90%;--dls:-1;--chip-fg-l:24%;--pt-l:96%;--pt2-l:90%;--ps-l:40%;color-scheme:light}
   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
   .top,.tray,.opts,#toast,#modal,.noprint,.plus,.chip i,.sec .row,.sec button,summary button,details.fold>summary::before{display:none!important}
   body{background:var(--bg)}main{padding:0;max-width:none}
@@ -480,7 +480,7 @@ const GCOL={saha:'var(--field)',merkez:'var(--center)',izin:'var(--leave)'};
 /* ---------- Durum ve kalıcılık ---------- */
 let S=null,hist=[],redo=[],tab='plan',cur=mondayOf(TODAY),mcur=TODAY.slice(0,8)+'01',dlg=null,per='month',rptPerson='',noteQ='',noteTag='',pal=null,theme='';
 const KEY='gorev-planlayici-v1';
-function save(){if(typeof SH!=='undefined'&&SH.mode==='view')return;try{cleanNeeds()}catch(e){}try{syncTrips()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof shSaved==='function')shSaved()}
+function save(){if(typeof SH!=='undefined'&&SH.mode==='view')return;try{cleanNeeds();assignHues()}catch(e){}try{syncTrips()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof shSaved==='function')shSaved()}
 function loadS(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.staff&&j.asg)return j}catch(e){}return null}
 function push(){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();redo=[]}
 function undo(){if(!hist.length)return toast('Geri alınacak işlem yok');redo.push(JSON.stringify(S));S=JSON.parse(hist.pop());save();render();toast('Geri alındı')}
@@ -571,7 +571,7 @@ function sanitize(){
   S.staff=S.staff||[];S.vehicles=S.vehicles||[];S.teams=S.teams||[];S.periods=S.periods||[];S.notes=S.notes||{};S.dayPer=S.dayPer||{};S.trips=S.trips||{};
   S.rules=S.rules||{needCtrl:false};S.pcol=S.pcol||defPcol();S.ptint=S.ptint||{};S.pool=S.pool||{};S.dd=S.dd||{};S.asg=S.asg||{};
   DEFREG.forEach(R=>{if(!S.pool[R.id])S.pool[R.id]={p:DEFPFX[R.id],t:'1-4'}});
-  S.staff.forEach(p=>{if(!p.role)p.role='Anketör'});
+  S.staff.forEach(p=>{if(!p.role)p.role='Anketör'});assignHues();
   for(const day of Object.values(S.asg))for(const[r,c]of Object.entries(day)){if(!c||typeof c!=='object'){delete day[r];continue}c.s=Array.isArray(c.s)?c.s:[]}
   for(const m of Object.values(S.dd))for(const e of Object.values(m))if(e&&typeof e==='object')delete e.k}
 function migrate(){
@@ -600,8 +600,15 @@ function seed(){
 }
 function cell(d,r,create){if(create){S.asg[d]=S.asg[d]||{};return S.asg[d][r]=S.asg[d][r]||{s:[],v:null}}return S.asg[d]&&S.asg[d][r]}
 const P=id=>S.staff.find(x=>x.id===id),V=id=>S.vehicles.find(x=>x.id===id);
-const hue=id=>hash(id)%360;
-const chip=(p,extra='')=>`<span class="chip" style="--h:${hue(p.id)}" ${extra}>${esc(p.name)}</span>`;
+/* Personel renkleri: her kişiye birbirine en uzak boştaki ton atanır (p.hue); ton sırasında komşular farklı açıklıkta olur */
+function assignHues(){const used=S.staff.filter(p=>typeof p.hue==='number').map(p=>p.hue);
+  for(const p of S.staff){if(typeof p.hue==='number')continue;let best=used.length?0:200,bd=-1;
+    if(used.length)for(let h=0;h<360;h+=3){const m=Math.min(...used.map(u=>{const x=Math.abs(h-u)%360;return Math.min(x,360-x)}));if(m>bd){bd=m;best=h}}
+    p.hue=best;used.push(best)}}
+const hue=id=>{const p=(S&&S.staff||[]).find(x=>x.id===id);return p&&typeof p.hue==='number'?p.hue:hash(id)%360};
+const dlOf=id=>{const l=[...S.staff].sort((a,b)=>(a.hue||0)-(b.hue||0)),i=l.findIndex(p=>p.id===id);return i>=0&&i%2?9:0};
+const hs=id=>`--h:${hue(id)};--dl:${dlOf(id)}`;
+const chip=(p,extra='')=>`<span class="chip" style="${hs(p.id)}" ${extra}>${esc(p.name)}</span>`;
 
 /* ---------- Denetim motoru ---------- */
 function assignedMap(d){const m={};for(const[r,c]of Object.entries(S.asg[d]||{}))for(const id of c.s)(m[id]=m[id]||[]).push(r);return m}
@@ -695,7 +702,7 @@ function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,t])=>`<button class="tab
 function planChip(p,d,r,w){
   const k=isCtrl(p),dn=showDef&&r!=='izin'&&hasDefDay(d)?defNumsDay(d,p.id,r):null;
   const tip=(k?'Kontrolör':'Anketör')+(dn?(dn.length?' · Defter '+fmtNums(dn,r):' · Defter yok'):'');
-  return`<span class="chip ${k?'ctrl':''}" style="--h:${hue(p.id)}" draggable="true" data-sid="${p.id}" data-from="${d}|${r}" title="${esc(tip)}">${esc(p.name)}${k?'<small>K</small>':''}${dn&&dn.length?`<small>${dn.length} def.</small>`:''}${dn&&!dn.length&&!k?'<small>def. yok</small>':''}<i data-act="rm" data-d="${d}" data-r="${r}" data-sid="${p.id}" title="Kaldır">×</i></span>`}
+  return`<span class="chip ${k?'ctrl':''}" style="${hs(p.id)}" draggable="true" data-sid="${p.id}" data-from="${d}|${r}" title="${esc(tip)}">${esc(p.name)}${k?'<small>K</small>':''}${dn&&dn.length?`<small>${dn.length} def.</small>`:''}${dn&&!dn.length&&!k?'<small>def. yok</small>':''}<i data-act="rm" data-d="${d}" data-r="${r}" data-sid="${p.id}" title="Kaldır">×</i></span>`}
 
 function noteRows(days){const rows=[];
   for(const d of days){const n=S.notes[d];if(n&&n.text)rows.push({d,r:'gun',t:n.text,tags:n.tags||[]});
@@ -713,7 +720,7 @@ function viewPlan(){
     return`<td class="c ${r.g!=='izin'?'tn':''} ${b?'bad':''} ${wc?'warnc':''} ${hol?'off':''} ${tg?'trip':''}" ${tg?`data-g="${c.g}" style="--th:${hash(c.g)%360}" title="Konaklamalı görev: ${tg.map(x=>fmtL(x.d)+' '+rn(x.r)).join(' → ')}"`:''} data-act="cell" data-d="${d}" data-r="${r.id}" data-drop="1">${tg?`<span class="tripl">${esc(tl)}</span>`:''}${c.q?`<span class="need" title="Aylık takvimde bu güne yazılan kişi sayısı. Kişiler eklenince otomatik silinir.">${c.s.length?`${c.q-c.s.length} kişi eksik`:`${c.q} kişi`}</span>`:''}<div class="stack">${c.s.map(id=>P(id)).filter(Boolean).map(p=>planChip(p,d,r.id,cur)).join('')}</div>${lab?`<span class="veh ${vb?'vbad':''}" title="${esc(vehTip(c))}">${lab}</span>`:''}${c.n?'<span class="ndot" title="Bu hücrenin notu aşağıdaki Günlük notlar bölümünde"></span>':''}<span class="plus">+</span></td>`};
   const body=days.map(d=>{const am=assignedMap(d),free=S.staff.filter(p=>p.active&&!am[p.id]),rt=rowTint(d);
     return`<tr class="${rt?'p-tint':''}" ${rt?`style="${cvars(rt)}"`:''}><td class="tn"><button class="daycell ${d===TODAY?'today':''}" data-act="daynote" data-d="${d}" title="Dönem ve gün notunu düzenle"><span class="dw">${DS[dow(d)]}${d===TODAY?'<span class="today-dot" title="Bugün"></span>':''}</span><span class="dn num">${parse(d).getUTCDate()}</span><span>${codePills(d)}</span>${HOL[d]?`<span class="tag" style="color:var(--bad)">${HOL[d]}</span>`:''}</button></td>${REG.filter(r=>r.id!=='izin').map(r=>cellHtml(d,r)).join('')}<td class="office"><div class="stack">${free.map(p=>`<span class="chip offc" title="${roleOf(p)}">${esc(p.name)}</span>`).join('')||'<span class="muted small">Herkes görevde</span>'}</div></td>${cellHtml(d,REG[9])}</tr>`}).join('');
-  const tray=S.staff.filter(p=>p.active).sort((a,b)=>isCtrl(b)-isCtrl(a)).map(p=>`<span class="chip ${isCtrl(p)?'ctrl':''}" style="--h:${hue(p.id)}" draggable="true" data-sid="${p.id}" title="${roleOf(p)} · son 28 gün saha: ${load(p.id,TODAY>=cur?TODAY:cur)} gün. Sürükleyip bir hücreye bırak.">${esc(p.name)}${isCtrl(p)?'<small>K</small>':''}</span>`).join('');
+  const tray=S.staff.filter(p=>p.active).sort((a,b)=>isCtrl(b)-isCtrl(a)).map(p=>`<span class="chip ${isCtrl(p)?'ctrl':''}" style="${hs(p.id)}" draggable="true" data-sid="${p.id}" title="${roleOf(p)} · son 28 gün saha: ${load(p.id,TODAY>=cur?TODAY:cur)} gün. Sürükleyip bir hücreye bırak.">${esc(p.name)}${isCtrl(p)?'<small>K</small>':''}</span>`).join('');
   const tinted=Object.keys(S.ptint).filter(c=>S.ptint[c]).sort();
   const notesBox=`<details class="fold card" data-fold="notes" ${fold.notes?'open':''}><summary><h3>Günlük notlar</h3><span class="pill">${nrows.length}</span><span class="sp"></span><button class="btn sm" data-act="qnote">+ Not ekle</button></summary>
    ${nrows.length?`<table class="t"><thead><tr><th>Gün</th><th>Yer</th><th>Not</th><th class="noprint"></th></tr></thead><tbody>${nrows.map(x=>`<tr><td style="white-space:nowrap"><b>${fmtL(x.d)}</b></td><td>${x.r==='gun'?'Tüm gün':rn(x.r)}${x.who?`<div class="muted small">${esc(x.who)}</div>`:''}</td><td>${esc(x.t)}${(x.tags||[]).map(t=>` <span class="pill warn">#${esc(t)}</span>`).join('')}</td><td class="noprint"><button class="btn sm" data-act="${x.r==='gun'?'daynote':'cell'}" data-d="${x.d}" data-r="${x.r}">Düzenle</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted" style="margin:10px 0 0">Bu hafta için not yok. Bir hücreyi açıp “Not” alanını doldurabilir ya da “+ Not ekle” ile gün ve yer seçebilirsin.</p>'}</details>`;
@@ -999,7 +1006,7 @@ function renderModal(){const m=$('#modal');if(!dlg&&!pal){m.className='';m.inner
   if(pal){m.innerHTML=`<div class="dlg pal" role="dialog" aria-label="Komut paleti"><input type="text" id="palIn" placeholder="Bir şey yaz: hafta, personel adı, not, rapor…" value="${esc(pal.q)}" autocomplete="off"><ul id="palList">${palItems().map((c,i)=>`<li role="option" data-i="${i}" aria-selected="${i===pal.i}"><b>${esc(c.t)}</b><span>${esc(c.s||'')}</span></li>`).join('')}</ul></div>`;const i=$('#palIn');i.focus();i.setSelectionRange(i.value.length,i.value.length);return}
   if(dlg.type==='cell'){const{d,r,draft}=dlg,am=assignedMap(d),R=REG.find(x=>x.id===r),sug=suggest(d,draft.s);
     const btn=p=>{const other=(am[p.id]||[]).filter(x=>x!==r),dn=hasDefDay(d)&&!isCtrl(p)&&R.g!=='izin'?defNumsDay(d,p.id,r).length:null;
-      return`<button class="chip btnlike ${draft.s.includes(p.id)?'on':''}" style="--h:${hue(p.id)}" data-act="mtog" data-id="${p.id}" aria-pressed="${draft.s.includes(p.id)}">${esc(p.name)}${dn===0?' <small>· defter yok</small>':''}${other.length?` <small>· ${rn(other[0])}</small>`:''}</button>`};
+      return`<button class="chip btnlike ${draft.s.includes(p.id)?'on':''}" style="${hs(p.id)}" data-act="mtog" data-id="${p.id}" aria-pressed="${draft.s.includes(p.id)}">${esc(p.name)}${dn===0?' <small>· defter yok</small>':''}${other.length?` <small>· ${rn(other[0])}</small>`:''}</button>`};
     const act2=S.staff.filter(p=>p.active),grp=(l,a)=>a.length?`<div class="grp">${l}</div><div class="row" style="gap:6px">${a.map(btn).join('')}</div>`:'';
     m.innerHTML=`<div class="dlg" role="dialog" aria-label="Görev düzenle"><h3>${R.n} · ${fmtL(d)}</h3><div class="muted small">Kişilere tıklayarak ekle veya çıkar.</div>
     ${grp('Kontrolörler',act2.filter(isCtrl))}${grp('Anketörler',act2.filter(p=>!isCtrl(p)))}
