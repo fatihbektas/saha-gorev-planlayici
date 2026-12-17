@@ -445,6 +445,8 @@ td.c .need{display:inline-block;margin:2px 0 3px;padding:2px 8px;border-radius:9
 .card.tray{box-shadow:none;background:transparent;border:0;border-bottom:1px dashed var(--line);border-radius:0;padding:2px 2px 10px;margin-bottom:8px;gap:5px}
 .card.tray .lbl{font:800 11px var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:6px}
 .card.tray .chip{font-size:12px;padding:3px 9px;box-shadow:none}
+.btn.danger-o{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+.btn.danger-o:hover{background:var(--bad-soft)}
 </style>
 
 <script>
@@ -665,6 +667,12 @@ function autoPlan(w){push();let n=0;
       const c=cell(d,R.id,1);c.s=pick.map(p=>p.id);c.v=v?v.id:null;c.t=S.teams.length?S.teams[k%S.teams.length].id:null;k++;
       pick.forEach(p=>used.add(p.id));if(v)vu.add(v.id);n++}}
   save();render();toast(n?`${n} saha görevi planlandı (kontrolör, takım ve araç dahil). Beğenmezsen Geri al.`:'Bu hafta zaten planlı, boş gün bulunamadı.')}
+async function clearWeek(){const days=[0,1,2,3,4].map(i=>addDays(cur,i));let n=0,pp=0;
+  days.forEach(d=>Object.entries(S.asg[d]||{}).forEach(([r,c])=>{if(r!=='izin'&&c&&(c.s.length||c.v||c.t)){n++;pp+=c.s.length}}));
+  if(!n)return toast('Bu haftada temizlenecek atama yok');
+  if(!await askC(`${fmt(cur)} – ${fmt(addDays(cur,4))} haftasındaki ${n} görev hücresinin personel, araç ve takım atamaları silinecek (${pp} kişi). İzin kayıtları, notlar ve aylık takvimden gelen kişi sayıları kalır. Geri al ile döndürebilirsin.`,'Haftayı temizle'))return;
+  push();days.forEach(d=>Object.entries(S.asg[d]||{}).forEach(([r,c])=>{if(r==='izin'||!c)return;c.s=[];c.v=null;c.t=null;delete c.g;tidy(d,r)}));
+  save();render();toast('Hafta temizlendi')}
 function copyWeek(){push();let n=0;
   for(let i=0;i<5;i++){const src=addDays(cur,i-7),dst=addDays(cur,i);if(HOL[dst]||!S.asg[src]||Object.values(S.asg[dst]||{}).some(c=>c.s.length))continue;
     for(const[r,c]of Object.entries(S.asg[src])){if(r==='izin'||!c.s.length)continue;const x=cell(dst,r,1);x.s=[...c.s];x.v=c.v;x.t=c.t;n++}}
@@ -729,7 +737,7 @@ function viewPlan(){
    ${issues.length?`<div class="issues">${issues.map((i,k)=>`<div class="issue ${i.sev}"><span class="bar"></span><p><b>${i.d?fmtL(i.d):'Defter'}</b> · ${esc(i.msg)}</p>${i.fix?`<button class="btn sm noprint" data-act="fix" data-d="${i.d}" data-k="${k}">Düzelt</button>`:''}</div>`).join('')}</div>`:'<div class="ok">Bu hafta için çakışma yok.</div>'}</details>`;
   return`<div class="wkhead"><div class="wkl"><div class="wkt"><small>Haftalık plan</small><b>Hafta ${isoWeek(cur)}</b></div><span class="wkdate">${fmt(cur)} – ${fmt(addDays(cur,4))} ${parse(cur).getUTCFullYear()}</span></div><div class="wkmid">
    <div class="seg" role="group" aria-label="Hafta seçimi"><button data-act="prev" aria-label="Önceki hafta">‹ Önceki</button><button class="${cur===mondayOf(TODAY)?'on':''}" data-act="today">Bu hafta</button><button data-act="next" aria-label="Sonraki hafta">Sonraki ›</button></div></div>
-   <div class="wkr"><button class="btn" data-act="copyweek" title="Geçen haftanın saha ve merkez görevlerini boş günlere kopyalar">Geçen haftayı kopyala</button><button class="btn primary" data-act="autoplan" title="Boş günlere en az yüklü kontrolör ve anketörleri, takım ve araçla birlikte yazar">Boş günleri otomatik planla</button></div></div>
+   <div class="wkr"><button class="btn" data-act="copyweek" title="Geçen haftanın saha ve merkez görevlerini boş günlere kopyalar">Geçen haftayı kopyala</button><button class="btn primary" data-act="autoplan" title="Boş günlere en az yüklü kontrolör ve anketörleri, takım ve araçla birlikte yazar">Boş günleri otomatik planla</button><button class="btn danger-o" data-act="clearweek" title="Bu haftadaki personel, araç ve takım atamalarını siler (izin ve notlar kalır)">Haftayı temizle</button></div></div>
   <div class="tiles kpis"><div class="tile kpi" style="--kh:217"><span>Saha görevi</span><b class="num">${cells}</b></div><div class="tile kpi" style="--kh:173"><span>Sahadaki personel-gün</span><b class="num">${pd}</b></div><div class="tile kpi" style="--kh:${bad?0:142}"><span>Çakışma</span><b class="num">${bad}</b></div><div class="tile kpi" style="--kh:${warn?36:142}"><span>Uyarı</span><b class="num">${warn}</b></div></div>
   <div class="card tray"><span class="lbl" title="Personeli sürükleyip bir hücreye bırak. K: kontrolör">Personel</span>${tray}</div>
   <div class="opts"><label><input type="checkbox" data-act="tdef" ${showDef?'checked':''}> Defter sayısını göster <span class="muted small">(21 ve 22 dönemli günlerde)</span></label>${tinted.length?`<span class="muted small">Satırı boyalı dönemler: ${tinted.map(c=>`<span class="cp" style="${cvars(c)}">${esc(c)}</span>`).join('')}</span>`:''}</div>
@@ -1067,6 +1075,7 @@ function act(a,t,e){
   case'daynote':openDay(d);break;
   case'qnote':e.preventDefault();openQNote();break;
   case'autoplan':autoPlan(cur);break;
+  case'clearweek':clearWeek();break;
   case'copyweek':copyWeek();break;
   case'defcopy2':{const m=t.dataset.m,f=dkey(m,'21');if(!hasDefKey(f))return toast('21. dönemde kopyalanacak defter yok');push();S.dd[dkey(m,'22')]=JSON.parse(JSON.stringify(S.dd[f]));save();{const y=scrollY;render();scrollTo(0,y)}toast(fmtMonth(m)+' 21. dönem 22. döneme kopyalandı');break}
   case'dprev':dy=String(+dy-1);ddX=null;render();break;case'dnext':dy=String(+dy+1);ddX=null;render();break;case'dtoday':dy=TODAY.slice(0,4);ddX=null;render();break;
