@@ -430,6 +430,8 @@ details.fold>:last-child{margin-bottom:18px}
 .md.over{outline:3px dashed var(--field);outline-offset:-3px;background:var(--field-soft)!important}
 .mt.need{background:transparent!important;color:var(--field)!important;border:1.5px dashed var(--field)}
 td.c .need{display:inline-block;margin:2px 0 3px;padding:2px 8px;border-radius:999px;font:800 11px var(--fb);color:var(--field);background:var(--field-soft);border:1.5px dashed color-mix(in srgb,var(--field) 55%,transparent)}
+.mt .nx{font-style:normal;margin-left:5px;padding:0 4px;border-radius:50%;cursor:pointer;font-weight:900;line-height:1.2}
+.mt .nx:hover{background:var(--bad);color:#fff}
 </style>
 
 <script>
@@ -718,7 +720,7 @@ function viewMonth(){
   const first=mcur,y=+first.slice(0,4),m=+first.slice(5,7),start=mondayOf(first),nextM=m===12?`${y+1}-01-01`:`${y}-${pad(m+1)}-01`,last=addDays(nextM,-1),end=addDays(mondayOf(last),6);
   const cells=[];for(let d=start;d<=end;d=addDays(d,1)){
     const inM=d.slice(0,7)===first.slice(0,7),day=S.asg[d]||{},tags=[];let out=0;
-    for(const r of REG){const c=day[r.id];if(c&&(c.s.length||c.q)){if(r.g==='saha')out+=c.s.length;tags.push(`<span class="mt ${r.g} ${c.q?'need':''}" ${c.q?`title="${esc(r.n)}: ${c.q} kişilik görev, ${c.s.length} kişi yazıldı"`:''}>${esc(r.n.split(' ')[0].slice(0,9))} ${c.q?c.s.length+'/'+c.q:c.s.length}</span>`)}}
+    for(const r of REG){const c=day[r.id];if(c&&(c.s.length||c.q)){if(r.g==='saha')out+=c.s.length;tags.push(`<span class="mt ${r.g} ${c.q?'need':''}" ${c.q?`title="${esc(r.n)}: ${c.q} kişilik görev, ${c.s.length} kişi yazıldı"`:''}>${esc(r.n.split(' ')[0].slice(0,9))} ${c.q?c.s.length+'/'+c.q:c.s.length}${c.q?`<i class="nx" role="button" tabindex="0" data-act="needdel" data-d="${d}" data-r="${r.id}" title="Bu kişi sayısını sil" aria-label="${esc(r.n)} kişi sayısını sil">×</i>`:''}</span>`)}}
     const sh=Math.min(55,out*7);
     cells.push(`<button data-drop-day="1" class="md ${inM?'':'out'} ${dow(d)>4?'we':''} ${d===TODAY?'today':''} ${dow(d)<5&&rowTint(d)?'kt':''}" data-act="goweek" data-d="${d}" style="${dow(d)<5&&rowTint(d)?cvars(rowTint(d))+';':''}${out?`background:color-mix(in srgb,var(--field) ${sh}%,var(--panel))`:''}"><span class="n"><span>${parse(d).getUTCDate()}</span>${S.notes[d]&&S.notes[d].text?'<span title="Not var" style="color:var(--leave)">●</span>':''}</span>${HOL[d]?`<span class="hol">${HOL[d]}</span>`:''}${dow(d)<5?`<span class="cps">${codePills(d)}</span>`:''}${tags.slice(0,3).join('')}${tags.length>3?`<span class="small muted">+${tags.length-3}</span>`:''}</button>`)}
   return`<div class="sec"><h2>${MONTHS[m-1]} ${y}</h2><div class="row"><button class="btn" data-act="mprev">‹ Önceki</button><button class="btn" data-act="mtoday">Bu ay</button><button class="btn" data-act="mnext">Sonraki ›</button></div><span class="sp"></span>
@@ -1036,6 +1038,7 @@ function cleanNeeds(){for(const day of Object.values(S.asg||{}))for(const c of O
 function act(a,t,e){
   const d=t.dataset.d,r=t.dataset.r,id=t.dataset.id;
   switch(a){
+  case'needdel':{const c=cell(d,r);if(!c)break;push();delete c.q;tidy(d,r);save();render();toast(rn(r)+' · '+fmtL(d)+': kişi sayısı silindi');break}
   case'backup':saveFile('planlayici-yedek-'+TODAY+'.json',JSON.stringify(S,null,1),'application/json');break
   case'tab':tab=t.dataset.k;render();break;
   case'prev':cur=addDays(cur,-7);render();break;case'next':cur=addDays(cur,7);render();break;case'today':cur=mondayOf(TODAY);render();break;
