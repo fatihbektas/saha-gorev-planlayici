@@ -432,6 +432,15 @@ details.fold>:last-child{margin-bottom:18px}
 td.c .need{display:inline-block;margin:2px 0 3px;padding:2px 8px;border-radius:999px;font:800 11px var(--fb);color:var(--field);background:var(--field-soft);border:1.5px dashed color-mix(in srgb,var(--field) 55%,transparent)}
 .mt .nx{font-style:normal;margin-left:5px;padding:0 4px;border-radius:50%;cursor:pointer;font-weight:900;line-height:1.2}
 .mt .nx:hover{background:var(--bad);color:#fff}
+.wkhead{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px}
+.wkmid{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.wkr{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+@media (max-width:1100px){.wkhead{grid-template-columns:1fr}.wkmid,.wkr{justify-content:center}}
+.tiles.kpis:not(.k4){gap:10px;margin-bottom:10px}
+.tiles.kpis:not(.k4) .tile.kpi{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:7px 14px 7px 18px;border-radius:12px;box-shadow:none}
+.tiles.kpis:not(.k4) .tile.kpi::before{width:5px}
+.tiles.kpis:not(.k4) .tile.kpi span{font-size:12.5px}
+.tiles.kpis:not(.k4) .tile.kpi b{font-size:22px;margin:0}
 </style>
 
 <script>
@@ -707,9 +716,9 @@ function viewPlan(){
   const denBox=`<details class="fold card" data-fold="den" ${fold.den?'open':''}><summary><h3>Denetim</h3>${bad?`<span class="pill bad">${bad} çakışma</span>`:'<span class="pill good">Çakışma yok</span>'}${warn?`<span class="pill warn">${warn} uyarı</span>`:''}</summary>
    <div class="row" style="margin-top:8px"><p class="muted small" style="margin:0;flex:1">Kişi çift yazılmış mı, araç pasif mi, kapasite, art arda saha günü, defter yetkisi ve defter çakışması kontrol edilir.</p><label class="small noprint"><input type="checkbox" data-act="rulectrl" ${S.rules.needCtrl?'checked':''}> Her saha ekibinde kontrolör ara</label></div>
    ${issues.length?`<div class="issues">${issues.map((i,k)=>`<div class="issue ${i.sev}"><span class="bar"></span><p><b>${i.d?fmtL(i.d):'Defter'}</b> · ${esc(i.msg)}</p>${i.fix?`<button class="btn sm noprint" data-act="fix" data-d="${i.d}" data-k="${k}">Düzelt</button>`:''}</div>`).join('')}</div>`:'<div class="ok">Bu hafta için çakışma yok.</div>'}</details>`;
-  return`<div class="wkhead"><div class="wkt"><small>Haftalık plan</small><b>Hafta ${isoWeek(cur)}</b></div><span class="wkdate">${fmt(cur)} – ${fmt(addDays(cur,4))} ${parse(cur).getUTCFullYear()}</span>
-   <div class="seg" role="group" aria-label="Hafta seçimi"><button data-act="prev" aria-label="Önceki hafta">‹ Önceki</button><button class="${cur===mondayOf(TODAY)?'on':''}" data-act="today">Bu hafta</button><button data-act="next" aria-label="Sonraki hafta">Sonraki ›</button></div>
-   <span class="sp"></span><button class="btn" data-act="copyweek" title="Geçen haftanın saha ve merkez görevlerini boş günlere kopyalar">Geçen haftayı kopyala</button><button class="btn primary" data-act="autoplan" title="Boş günlere en az yüklü kontrolör ve anketörleri, takım ve araçla birlikte yazar">Boş günleri otomatik planla</button></div>
+  return`<div class="wkhead"><div class="wkt"><small>Haftalık plan</small><b>Hafta ${isoWeek(cur)}</b></div><div class="wkmid"><span class="wkdate">${fmt(cur)} – ${fmt(addDays(cur,4))} ${parse(cur).getUTCFullYear()}</span>
+   <div class="seg" role="group" aria-label="Hafta seçimi"><button data-act="prev" aria-label="Önceki hafta">‹ Önceki</button><button class="${cur===mondayOf(TODAY)?'on':''}" data-act="today">Bu hafta</button><button data-act="next" aria-label="Sonraki hafta">Sonraki ›</button></div></div>
+   <div class="wkr"><button class="btn" data-act="copyweek" title="Geçen haftanın saha ve merkez görevlerini boş günlere kopyalar">Geçen haftayı kopyala</button><button class="btn primary" data-act="autoplan" title="Boş günlere en az yüklü kontrolör ve anketörleri, takım ve araçla birlikte yazar">Boş günleri otomatik planla</button></div></div>
   <div class="tiles kpis"><div class="tile kpi" style="--kh:217"><span>Saha görevi</span><b class="num">${cells}</b></div><div class="tile kpi" style="--kh:173"><span>Sahadaki personel-gün</span><b class="num">${pd}</b></div><div class="tile kpi" style="--kh:${bad?0:142}"><span>Çakışma</span><b class="num">${bad}</b></div><div class="tile kpi" style="--kh:${warn?36:142}"><span>Uyarı</span><b class="num">${warn}</b></div></div>
   <div class="card tray"><span class="lbl">Personel tepsisi · sürükle bırak · K: kontrolör</span>${tray}</div>
   <div class="opts"><label><input type="checkbox" data-act="tdef" ${showDef?'checked':''}> Defter sayısını göster <span class="muted small">(21 ve 22 dönemli günlerde)</span></label>${tinted.length?`<span class="muted small">Satırı boyalı dönemler: ${tinted.map(c=>`<span class="cp" style="${cvars(c)}">${esc(c)}</span>`).join('')}</span>`:''}</div>
